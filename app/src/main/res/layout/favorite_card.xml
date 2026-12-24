@@ -1,31 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A favorite: the card surface with a hairline; focused, a white ring (card_bg) plus the lift
-     and scale HomeView animates. -->
+<!-- A bookmark: a letter tile, the title and the site, on the card surface. Focused, the ring
+     (fav_card_bg) plus the lift, scale and a medium weight that HomeView animates. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="150dp"
+    android:layout_width="168dp"
     android:layout_height="wrap_content"
-    android:layout_margin="10dp"
+    android:layout_margin="8dp"
     android:orientation="vertical"
-    android:background="@drawable/card_bg"
-    android:padding="10dp"
-    android:focusable="true">
+    android:background="@drawable/fav_card_bg"
+    android:padding="12dp"
+    android:focusable="true"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
-    <TextView
-        android:id="@+id/cardLetter"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="84dp"
-        android:background="@drawable/letter_tile_bg"
-        android:gravity="center"
-        android:text="M"
-        android:textColor="@color/on_focus_fill"
-        android:textSize="36sp"
-        android:textStyle="bold" />
+        android:layout_height="92dp">
+
+        <TextView
+            android:id="@+id/cardLetter"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/letter_tile_bg"
+            android:gravity="center"
+            android:text="M"
+            android:textColor="@color/on_focus_fill"
+            android:textSize="36sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="8dp"
+            android:alpha="0.9"
+            android:importantForAccessibility="no"
+            android:src="@drawable/broken_star_solid"
+            android:tint="@color/on_focus_fill" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/cardTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="8dp"
+        android:paddingTop="10dp"
         android:paddingStart="2dp"
         android:paddingEnd="2dp"
         android:maxLines="1"
@@ -33,5 +50,19 @@
         android:duplicateParentState="true"
         android:text="@string/app_name"
         android:textColor="@color/card_title_text"
-        android:textSize="14sp" />
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/cardHost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="2dp"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:duplicateParentState="true"
+        android:text="@string/url_hint"
+        android:textColor="@color/row_secondary_text"
+        android:textSize="12sp" />
 </LinearLayout>

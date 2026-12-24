@@ -24,6 +24,14 @@ data class Settings(
     val matchResolution: Boolean = false,
     /** The engine the URL bar sends free text (anything that is not a web address) to. */
     val searchEngine: SearchEngine = SearchEngine.DEFAULT,
+    /** Ask the engine for search suggestions under the address field while typing. */
+    val suggestionsEnabled: Boolean = true,
+    /** Fill saved logins into password forms, and offer to save new ones. */
+    val autofillEnabled: Boolean = true,
+    /** How big the D-pad pointer is drawn. */
+    val cursorSize: CursorSize = CursorSize.SMALL,
+    /** Pull the pointer onto a small button under it, so a 20px icon can be hit from the sofa. */
+    val cursorSnap: Boolean = true,
     /** Ask sites for their desktop layout (a desktop User-Agent) unless a site says otherwise. */
     val desktopByDefault: Boolean = false,
     /** Sites whose choice differs from [desktopByDefault], by registrable domain; true = desktop. */
@@ -32,6 +40,14 @@ data class Settings(
     val zoomBySite: Map<String, Int> = emptyMap(),
     /** Internal bookkeeping, not a user preference: default favorites written once. */
     val seeded: Boolean = false,
+    /** How a stream fills the screen. */
+    val playerResize: PlayerResize = PlayerResize.FIT,
+    /** Subtitle text size on the player. */
+    val subtitleScale: SubtitleScale = SubtitleScale.NORMAL,
+    /** Draw a translucent plate behind subtitles, the way TV apps do. */
+    val subtitleBackground: Boolean = true,
+    /** What the player's rewind/forward buttons skip, in seconds. */
+    val seekStepSeconds: Int = 10,
     /** Internal bookkeeping, not a user preference: hold-BACK hint shown once. */
     val navHintShown: Boolean = false
 )

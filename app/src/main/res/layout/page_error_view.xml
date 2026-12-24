@@ -25,7 +25,7 @@
             android:layout_height="52dp"
             android:background="@drawable/circle_bg"
             android:scaleType="center"
-            android:src="@drawable/ic_error"
+            android:src="@drawable/broken_danger"
             android:tint="@color/danger_text"
             android:importantForAccessibility="no" />
 

@@ -20,8 +20,13 @@ android {
         applicationId = "net.mrowser"
         minSdk = 23
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.5.0"
+        versionCode = 11
+        versionName = "1.6.0"
+        // The TV boxes this ships to are 32-bit ARM. There is no native code today; the
+        // filter keeps a future dependency from turning the APK into a 64-bit one.
+        if (project.hasProperty("mrowser.tvArmv7")) {
+            ndk { abiFilters += listOf("armeabi-v7a") }
+        }
     }
 
     signingConfigs {

@@ -3,6 +3,7 @@ package net.mrowser.player
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.text.SpannableStringBuilder
@@ -31,12 +32,16 @@ import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
 import androidx.media3.ui.TrackSelectionDialogBuilder
 import net.mrowser.R
 import net.mrowser.data.JsonSettingsStore
+import net.mrowser.data.PlayerResize
 import net.mrowser.data.SettingsRepository
+import net.mrowser.data.SubtitleScale
+import net.mrowser.home.ActionDialog
 import net.mrowser.stream.MediaMimeType
 import net.mrowser.stream.PlaybackRequest
 import java.io.File
@@ -49,8 +54,11 @@ class PlayerActivity : Activity() {
     private var playerView: PlayerView? = null
     private var streamUrl: String? = null
 
-    // Read-only here; the browser writes it. Read when a stream's tracks arrive, so a toggle
-    // flipped in Settings applies to the next stream with no restart.
+    /** The subtitle delay on screen, so a press on the label can put it back to zero. */
+    private var subtitleOffsetMs = 0L
+
+    // Shared with the browser's store. Read when a stream's tracks arrive, and written by the
+    // player's own settings dialog, so a change there survives the next stream.
     private val settings: SettingsRepository by lazy { JsonSettingsStore(File(filesDir, "settings.json")) }
 
     // Display-mode matching. The matcher runs once per stream (this activity is one stream);
@@ -112,8 +120,9 @@ class PlayerActivity : Activity() {
         val syncBox = findViewById<View>(R.id.subSyncBox)
         val hasSubtitles = request.subtitles.isNotEmpty()
         val installControls = {
-            playerView.findViewById<View?>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener {
-                player?.let { showSettings(it) }
+            playerView.findViewById<View?>(androidx.media3.ui.R.id.exo_settings)?.apply {
+                (this as? ImageView)?.setImageResource(R.drawable.broken_setting_2)
+                setOnClickListener { player?.let { showSettings(it) } }
             }
         }
         playerView.setControllerVisibilityListener(
@@ -123,6 +132,7 @@ class PlayerActivity : Activity() {
             }
         )
         playerView.post { installControls() }
+        applyPlayerPreferences()
 
         // Pick up where this stream was left (BACK to the browser, then Play synced). With nothing
         // saved, no start position at all: an explicit 0 would pin a live stream to the start of
@@ -167,8 +177,12 @@ class PlayerActivity : Activity() {
         val syncValue = findViewById<TextView>(R.id.subSyncValue)
         showDelay(syncValue, 0L)
         val controller = SubtitleSyncController(exo, subtitleView, request.subtitles, request.headers) { off ->
+            subtitleOffsetMs = off
             showDelay(syncValue, off)
         }
+        // The value is also the reset: one press puts the delay back to zero.
+        syncValue.contentDescription = getString(R.string.sub_sync_reset)
+        syncValue.setOnClickListener { controller.adjust(-subtitleOffsetMs) }
         subtitleController = controller
         findViewById<View>(R.id.subSyncSubs).setOnClickListener { showSubtitlePicker() }
         findViewById<View>(R.id.subSyncMinus).setOnClickListener { controller.adjust(-STEP_MS) }
@@ -224,22 +238,175 @@ class PlayerActivity : Activity() {
         window.attributes = attrs
     }
 
+    /**
+     * The player's own settings: tracks first, then how the picture and the subtitles look.
+     * Every row carries a Broken icon and its current value, and every change applies to the
+     * stream on screen — no restart, and nothing to remember for the next one.
+     */
     private fun showSettings(p: ExoPlayer) {
-        val items = arrayOf(
-            getString(R.string.track_video),
-            getString(R.string.track_audio),
-            getString(R.string.speed)
-        )
-        AlertDialog.Builder(this)
-            .setTitle(R.string.settings)
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> TrackSelectionDialogBuilder(this, items[0], p, C.TRACK_TYPE_VIDEO).build().show()
-                    1 -> TrackSelectionDialogBuilder(this, items[1], p, C.TRACK_TYPE_AUDIO).build().show()
-                    2 -> showSpeed(p)
+        val s = settings.get()
+        ActionDialog.show(
+            this,
+            R.string.player_settings,
+            listOf(
+                ActionDialog.Action(R.string.track_video, R.drawable.broken_status_up) {
+                    TrackSelectionDialogBuilder(this, getString(R.string.track_video), p, C.TRACK_TYPE_VIDEO)
+                        .build().show()
+                },
+                ActionDialog.Action(R.string.track_audio, R.drawable.broken_volume_high) {
+                    TrackSelectionDialogBuilder(this, getString(R.string.track_audio), p, C.TRACK_TYPE_AUDIO)
+                        .build().show()
+                },
+                ActionDialog.Action(R.string.subtitles, R.drawable.broken_subtitle, subtitleSummary()) {
+                    showSubtitlePicker()
+                },
+                ActionDialog.Action(R.string.speed, R.drawable.broken_speedometer, "${p.playbackParameters.speed}x") {
+                    showSpeed(p)
+                },
+                ActionDialog.Action(R.string.resize_mode, R.drawable.broken_maximize, resizeLabel(s.playerResize)) {
+                    pickResize()
+                },
+                ActionDialog.Action(R.string.subtitle_size, R.drawable.broken_text, subtitleScaleLabel(s.subtitleScale)) {
+                    pickSubtitleScale()
+                },
+                ActionDialog.Action(
+                    R.string.subtitle_background,
+                    R.drawable.broken_picture_frame,
+                    getString(if (s.subtitleBackground) R.string.on else R.string.off)
+                ) {
+                    settings.update(settings.get().copy(subtitleBackground = !s.subtitleBackground))
+                    applySubtitleStyle()
+                    showSettings(p)
+                },
+                ActionDialog.Action(R.string.seek_step, R.drawable.broken_timer, getString(R.string.seek_step_value, s.seekStepSeconds)) {
+                    pickSeekStep()
                 }
+            )
+        )
+    }
+
+    private fun subtitleSummary(): String {
+        val c = subtitleController ?: return getString(R.string.subtitle_off)
+        val selected = c.selected()
+        return if (selected < 0) getString(R.string.subtitle_off) else c.trackLabels()[selected]
+    }
+
+    private fun pickResize() {
+        val options = PlayerResize.values().toList()
+        val labels = options.map { resizeLabel(it) }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.resize_mode)
+            .setSingleChoiceItems(labels, options.indexOf(settings.get().playerResize)) { dialog, which ->
+                settings.update(settings.get().copy(playerResize = options[which]))
+                applyResizeMode()
+                dialog.dismiss()
             }
             .show()
+    }
+
+    private fun pickSubtitleScale() {
+        val options = SubtitleScale.values().toList()
+        val labels = options.map { subtitleScaleLabel(it) }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.subtitle_size)
+            .setSingleChoiceItems(labels, options.indexOf(settings.get().subtitleScale)) { dialog, which ->
+                settings.update(settings.get().copy(subtitleScale = options[which]))
+                applySubtitleStyle()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun pickSeekStep() {
+        val options = listOf(5, 10, 30, 60)
+        val labels = options.map { getString(R.string.seek_step_value, it) }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.seek_step)
+            .setSingleChoiceItems(labels, options.indexOf(settings.get().seekStepSeconds)) { dialog, which ->
+                settings.update(settings.get().copy(seekStepSeconds = options[which]))
+                applySeekStep()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun resizeLabel(mode: PlayerResize): String = getString(
+        when (mode) {
+            PlayerResize.FIT -> R.string.resize_fit
+            PlayerResize.FILL -> R.string.resize_fill
+            PlayerResize.ZOOM -> R.string.resize_zoom
+            PlayerResize.STRETCH -> R.string.resize_stretch
+        }
+    )
+
+    private fun subtitleScaleLabel(scale: SubtitleScale): String = getString(
+        when (scale) {
+            SubtitleScale.SMALL -> R.string.subtitle_size_small
+            SubtitleScale.NORMAL -> R.string.subtitle_size_normal
+            SubtitleScale.LARGE -> R.string.subtitle_size_large
+            SubtitleScale.HUGE -> R.string.subtitle_size_huge
+        }
+    )
+
+    /** Everything the player remembers between streams: fit, subtitle look, skip step. */
+    private fun applyPlayerPreferences() {
+        applyResizeMode()
+        applySubtitleStyle()
+        applySeekStep()
+    }
+
+    private fun applyResizeMode() {
+        playerView?.resizeMode = when (settings.get().playerResize) {
+            PlayerResize.FIT -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+            PlayerResize.FILL -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
+            PlayerResize.ZOOM -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            PlayerResize.STRETCH -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
+        }
+    }
+
+    /**
+     * Subtitles in the TV idiom: white text with a black outline, on a translucent plate when
+     * the user wants one, at the size the setting asks for.
+     */
+    private fun applySubtitleStyle() {
+        val view = playerView?.findViewById<SubtitleView>(androidx.media3.ui.R.id.exo_subtitles) ?: return
+        val s = settings.get()
+        val plate = if (s.subtitleBackground) Color.argb(0xB0, 0, 0, 0) else Color.TRANSPARENT
+        view.setStyle(
+            CaptionStyleCompat(
+                Color.WHITE,
+                plate,
+                Color.TRANSPARENT,
+                CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                Color.BLACK,
+                null
+            )
+        )
+        view.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * s.subtitleScale.fraction)
+        view.setBottomPaddingFraction(SUBTITLE_BOTTOM_PADDING)
+    }
+
+    /**
+     * The controller's rewind/forward buttons skip what the setting says. media3 1.10 has no
+     * setter for its increments, so the two buttons get our own click handlers and the Broken
+     * glyph that matches the step (5s and 10s exist in the font; longer steps keep the 10s one).
+     */
+    private fun applySeekStep() {
+        val view = playerView ?: return
+        val seconds = settings.get().seekStepSeconds
+        val ms = seconds * 1000L
+        val backIcon = if (seconds == 5) R.drawable.broken_backward_5_seconds else R.drawable.broken_backward_10_seconds
+        val forwardIcon = if (seconds == 5) R.drawable.broken_forward_5_seconds else R.drawable.broken_forward_10_seconds
+        view.findViewById<View?>(androidx.media3.ui.R.id.exo_rew)?.apply {
+            (this as? ImageView)?.setImageResource(backIcon)
+            contentDescription = getString(R.string.seek_back_by, seconds)
+            setOnClickListener { player?.let { p -> p.seekTo((p.currentPosition - ms).coerceAtLeast(0L)) } }
+        }
+        view.findViewById<View?>(androidx.media3.ui.R.id.exo_ffwd)?.apply {
+            (this as? ImageView)?.setImageResource(forwardIcon)
+            contentDescription = getString(R.string.seek_forward_by, seconds)
+            setOnClickListener { player?.let { p -> p.seekTo(p.currentPosition + ms) } }
+        }
     }
 
     private fun showSubtitlePicker() {
@@ -347,6 +514,9 @@ class PlayerActivity : Activity() {
     companion object {
         const val EXTRA_REQUEST = "mrowser.request"
         private const val STEP_MS = 500L
+
+        /** Keeps the subtitles clear of the control bar. */
+        private const val SUBTITLE_BOTTOM_PADDING = 0.12f
         private const val TAG = "PlayerActivity"
 
         // Process-wide, so it outlives each PlayerActivity: BACK finishes the player, and the

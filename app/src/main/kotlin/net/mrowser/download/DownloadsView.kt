@@ -133,9 +133,9 @@ class DownloadsView @JvmOverloads constructor(
     }
 
     private fun typeIcon(kind: DownloadKind): Int = when (kind) {
-        DownloadKind.VIDEO -> R.drawable.ic_type_video
-        DownloadKind.APK -> R.drawable.ic_type_apk
-        DownloadKind.OTHER -> R.drawable.ic_type_file
+        DownloadKind.VIDEO -> R.drawable.broken_video
+        DownloadKind.APK -> R.drawable.broken_devices
+        DownloadKind.OTHER -> R.drawable.broken_document
     }
 
     companion object {

@@ -10,6 +10,7 @@ import android.widget.TextView
 import java.text.NumberFormat
 import net.mrowser.R
 import net.mrowser.adblock.BlockList
+import net.mrowser.data.CursorSize
 import net.mrowser.data.CursorSpeed
 import net.mrowser.data.Settings
 import net.mrowser.data.SettingsRepository
@@ -30,10 +31,17 @@ class SettingsView @JvmOverloads constructor(
     private val popupRow: View
     private val adsRow: View
     private val searchRow: View
+    private val suggestionsRow: View
+    private val autofillRow: View
+    private val passwordsRow: View
     private val cursorRow: View
+    private val cursorSizeRow: View
+    private val cursorSnapRow: View
     private val listsRow: View
     private val searchValue: TextView
+    private val passwordsValue: TextView
     private val cursorValue: TextView
+    private val cursorSizeValue: TextView
     private val listsValue: TextView
 
     private var repository: SettingsRepository? = null
@@ -42,6 +50,8 @@ class SettingsView @JvmOverloads constructor(
     // The file work needs the Activity (permissions, the picker's result), so it lives there.
     private var onExportFavorites: () -> Unit = {}
     private var onImportFavorites: () -> Unit = {}
+    private var onManagePasswords: () -> Unit = {}
+    private var savedPasswordCount: () -> Int = { 0 }
 
     init {
         LayoutInflater.from(context).inflate(R.layout.settings_view, this, true)
@@ -52,10 +62,17 @@ class SettingsView @JvmOverloads constructor(
         popupRow = findViewById(R.id.settingsPopupRow)
         adsRow = findViewById(R.id.settingsAdsRow)
         searchRow = findViewById(R.id.settingsSearchRow)
+        suggestionsRow = findViewById(R.id.settingsSuggestionsRow)
+        autofillRow = findViewById(R.id.settingsAutofillRow)
+        passwordsRow = findViewById(R.id.settingsPasswordsRow)
         cursorRow = findViewById(R.id.settingsCursorRow)
+        cursorSizeRow = findViewById(R.id.settingsCursorSizeRow)
+        cursorSnapRow = findViewById(R.id.settingsCursorSnapRow)
         listsRow = findViewById(R.id.settingsListsRow)
         searchValue = findViewById(R.id.settingsSearchValue)
+        passwordsValue = findViewById(R.id.settingsPasswordsValue)
         cursorValue = findViewById(R.id.settingsCursorValue)
+        cursorSizeValue = findViewById(R.id.settingsCursorSizeValue)
         listsValue = findViewById(R.id.settingsListsValue)
 
         autoOpenRow.setOnClickListener { toggleAutoOpen() }
@@ -65,7 +82,12 @@ class SettingsView @JvmOverloads constructor(
         popupRow.setOnClickListener { toggleBlockPopups() }
         adsRow.setOnClickListener { toggleBlockAds() }
         searchRow.setOnClickListener { pickSearchEngine() }
+        suggestionsRow.setOnClickListener { toggleSuggestions() }
+        autofillRow.setOnClickListener { toggleAutofill() }
+        passwordsRow.setOnClickListener { onManagePasswords() }
         cursorRow.setOnClickListener { pickCursor() }
+        cursorSizeRow.setOnClickListener { pickCursorSize() }
+        cursorSnapRow.setOnClickListener { toggleCursorSnap() }
         listsRow.setOnClickListener { showLists() }
         findViewById<View>(R.id.settingsExportRow).setOnClickListener { onExportFavorites() }
         findViewById<View>(R.id.settingsImportRow).setOnClickListener { onImportFavorites() }
@@ -80,6 +102,12 @@ class SettingsView @JvmOverloads constructor(
     fun bindFavorites(onExport: () -> Unit, onImport: () -> Unit) {
         onExportFavorites = onExport
         onImportFavorites = onImport
+    }
+
+    /** [count] is read when the screen is shown: logins are added from pages, not from here. */
+    fun bindPasswords(onManage: () -> Unit, count: () -> Int) {
+        onManagePasswords = onManage
+        savedPasswordCount = count
     }
 
     fun show() {
@@ -107,8 +135,18 @@ class SettingsView @JvmOverloads constructor(
         showToggle(desktopRow, R.string.desktop_by_default_title, s.desktopByDefault)
         showToggle(popupRow, R.string.block_popups_title, s.blockPopups)
         showToggle(adsRow, R.string.block_ads_title, s.blockAds)
+        showToggle(suggestionsRow, R.string.search_suggestions_title, s.suggestionsEnabled)
+        showToggle(autofillRow, R.string.autofill_title, s.autofillEnabled)
+        showToggle(cursorSnapRow, R.string.cursor_snap_title, s.cursorSnap)
         searchValue.text = s.searchEngine.label
+        val logins = savedPasswordCount()
+        passwordsValue.text = if (logins == 0) {
+            context.getString(R.string.passwords_none)
+        } else {
+            context.getString(R.string.passwords_count, logins)
+        }
         cursorValue.setText(cursorLabelRes(s.cursorSpeed))
+        cursorSizeValue.setText(cursorSizeLabelRes(s.cursorSize))
         listsValue.text = grouped(blockList().size)
     }
 
@@ -161,6 +199,37 @@ class SettingsView @JvmOverloads constructor(
         render()
     }
 
+    private fun toggleSuggestions() {
+        val s = current()
+        repository?.update(s.copy(suggestionsEnabled = !s.suggestionsEnabled))
+        render()
+    }
+
+    private fun toggleAutofill() {
+        val s = current()
+        repository?.update(s.copy(autofillEnabled = !s.autofillEnabled))
+        render()
+    }
+
+    private fun toggleCursorSnap() {
+        val s = current()
+        repository?.update(s.copy(cursorSnap = !s.cursorSnap))
+        render()
+    }
+
+    private fun pickCursorSize() {
+        val options = CursorSize.values().toList()
+        val labels = options.map { context.getString(cursorSizeLabelRes(it)) }.toTypedArray()
+        AlertDialog.Builder(context)
+            .setTitle(R.string.cursor_size_title)
+            .setSingleChoiceItems(labels, options.indexOf(current().cursorSize)) { dialog, which ->
+                repository?.update(current().copy(cursorSize = options[which]))
+                render()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
     private fun pickSearchEngine() {
         val options = SearchEngine.values()
         val labels = options.map { it.label }.toTypedArray()
@@ -210,6 +279,12 @@ class SettingsView @JvmOverloads constructor(
             .setMessage(body)
             .setPositiveButton(android.R.string.ok, null)
             .show()
+    }
+
+    private fun cursorSizeLabelRes(c: CursorSize): Int = when (c) {
+        CursorSize.SMALL -> R.string.cursor_size_small
+        CursorSize.NORMAL -> R.string.cursor_size_normal
+        CursorSize.LARGE -> R.string.cursor_size_large
     }
 
     private fun cursorLabelRes(c: CursorSpeed): Int = when (c) {

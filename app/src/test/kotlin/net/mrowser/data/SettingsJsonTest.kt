@@ -96,11 +96,28 @@ class SettingsJsonTest {
         assertEquals(SearchEngine.STARTPAGE, SettingsJson.fromJson(SettingsJson.toJson(s)).searchEngine)
     }
 
-    @Test fun `a 1_4 settings file reads as duckduckgo`() =
-        assertEquals(SearchEngine.DUCKDUCKGO, SettingsJson.fromJson("""{"autoOpenPlayer":false}""").searchEngine)
+    @Test fun `a file without an engine reads as the default, google`() =
+        assertEquals(SearchEngine.GOOGLE, SettingsJson.fromJson("""{"autoOpenPlayer":false}""").searchEngine)
 
-    @Test fun `an unknown engine id reads as duckduckgo`() =
-        assertEquals(SearchEngine.DUCKDUCKGO, SettingsJson.fromJson("""{"searchEngine":"yahoo"}""").searchEngine)
+    @Test fun `an unknown engine id reads as the default, google`() =
+        assertEquals(SearchEngine.GOOGLE, SettingsJson.fromJson("""{"searchEngine":"yahoo"}""").searchEngine)
+
+    @Test fun `pointer and player preferences round-trip`() {
+        val s = Settings(
+            suggestionsEnabled = false,
+            autofillEnabled = false,
+            cursorSize = CursorSize.LARGE,
+            cursorSnap = false,
+            playerResize = PlayerResize.ZOOM,
+            subtitleScale = SubtitleScale.HUGE,
+            subtitleBackground = false,
+            seekStepSeconds = 30
+        )
+        assertEquals(s, SettingsJson.fromJson(SettingsJson.toJson(s)))
+    }
+
+    @Test fun `a hand-edited seek step outside the shipped ones falls back`() =
+        assertEquals(10, SettingsJson.fromJson("""{"seekStepSeconds":0}""").seekStepSeconds)
 
     @Test fun `page settings round-trip`() {
         val s = Settings(desktopByDefault = true, desktopOverride = mapOf("a.example" to false), zoomBySite = mapOf("b.example" to 125))

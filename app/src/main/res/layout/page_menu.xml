@@ -13,6 +13,10 @@
         android:id="@+id/pageMenuDesktopRow"
         style="@style/Widget.Mrowser.SettingsRow">
 
+        <ImageView
+            style="@style/Widget.Mrowser.SettingsIcon"
+            android:src="@drawable/broken_monitor" />
+
         <TextView
             style="@style/Mrowser.SettingsLabel"
             android:text="@string/page_menu_desktop" />
@@ -25,6 +29,10 @@
         android:id="@+id/pageMenuZoomRow"
         style="@style/Widget.Mrowser.SettingsRow">
 
+        <ImageView
+            style="@style/Widget.Mrowser.SettingsIcon"
+            android:src="@drawable/broken_search_zoom_in" />
+
         <TextView
             style="@style/Mrowser.SettingsLabel"
             android:text="@string/page_menu_zoom" />
@@ -33,7 +41,7 @@
             android:id="@+id/pageMenuZoomOut"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:src="@drawable/ic_minus"
+            android:src="@drawable/broken_minus"
             android:tint="@color/row_secondary_text"
             android:duplicateParentState="true"
             android:importantForAccessibility="no" />
@@ -54,7 +62,7 @@
             android:id="@+id/pageMenuZoomIn"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:src="@drawable/ic_plus"
+            android:src="@drawable/broken_add"
             android:tint="@color/row_secondary_text"
             android:duplicateParentState="true"
             android:importantForAccessibility="no" />

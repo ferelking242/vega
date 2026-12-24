@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A solid star (Broken draws only outline stars): the saved-page state of the star button. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12.00,2.50 L14.56,9.18 L21.70,9.55 L16.14,14.04 L18.00,20.95 L12.00,17.05 L6.00,20.95 L7.86,14.04 L2.30,9.55 L9.44,9.18 Z" />
+</vector>

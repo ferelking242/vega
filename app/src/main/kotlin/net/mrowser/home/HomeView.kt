@@ -14,18 +14,26 @@ import android.view.animation.LinearInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
-import android.widget.ImageButton
 import android.widget.FrameLayout
 import android.widget.GridLayout
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import net.mrowser.R
 import net.mrowser.data.Favorite
 import net.mrowser.data.FavoritesRepository
 import net.mrowser.update.Release
 import net.mrowser.web.SearchEngine
+import net.mrowser.web.SuggestionController
+import net.mrowser.web.SuggestionPanel
+import net.mrowser.web.UrlHost
 import net.mrowser.web.UrlNormalizer
 
-/** Home overlay: wordmark + URL pill + favorites grid. */
+/**
+ * Home overlay: wordmark, quick actions, the search field with its suggestion dropdown,
+ * and the bookmark grid — whose first tile adds one and whose long press opens the
+ * per-bookmark actions (open, edit, move, delete).
+ */
 class HomeView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -33,20 +41,25 @@ class HomeView @JvmOverloads constructor(
 
     private val grid: GridLayout
     private val emptyHint: TextView
+    private val countBadge: TextView
     private val urlInput: EditText
+    private val suggestions: SuggestionPanel
     private val updateButton: Button
-    private val downloadsButton: Button
 
     private var repository: FavoritesRepository? = null
     private var onOpen: (Favorite) -> Unit = {}
     private var onSubmitUrl: (String) -> Unit = {}
     private var searchEngine: () -> SearchEngine = { SearchEngine.DEFAULT }
     private var onEdit: (Favorite) -> Unit = {}
+    private var onActions: (Favorite) -> Unit = {}
+    private var onAdd: () -> Unit = {}
     private var onHistory: () -> Unit = {}
     private var onDownloads: () -> Unit = {}
     private var onSettings: () -> Unit = {}
     private var onUpdate: (Release) -> Unit = {}
     private var pendingUpdate: Release? = null
+    private var suggestionsEnabled: () -> Boolean = { true }
+    private var suggestionController: SuggestionController? = null
 
     private val backgroundDrawable =
         GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, null)
@@ -58,19 +71,22 @@ class HomeView @JvmOverloads constructor(
         LayoutInflater.from(context).inflate(R.layout.home_view, this, true)
         grid = findViewById(R.id.favoritesGrid)
         emptyHint = findViewById(R.id.emptyHint)
+        countBadge = findViewById(R.id.homeCount)
         urlInput = findViewById(R.id.homeUrlInput)
+        suggestions = findViewById(R.id.homeSuggestions)
         urlInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO) {
+                suggestionController?.cancel()
                 UrlNormalizer.resolve(urlInput.text.toString(), searchEngine())?.let { onSubmitUrl(it) }
                 true
             } else {
                 false
             }
         }
-        findViewById<Button>(R.id.homeHistoryButton).setOnClickListener { onHistory() }
-        downloadsButton = findViewById(R.id.homeDownloadsButton)
-        downloadsButton.setOnClickListener { onDownloads() }
+        findViewById<ImageButton>(R.id.homeHistoryButton).setOnClickListener { onHistory() }
+        findViewById<ImageButton>(R.id.homeDownloadsButton).setOnClickListener { onDownloads() }
         findViewById<ImageButton>(R.id.homeSettingsButton).setOnClickListener { onSettings() }
+        findViewById<Button>(R.id.homeAddButton).setOnClickListener { onAdd() }
         updateButton = findViewById(R.id.homeUpdateButton)
         updateButton.setOnClickListener { pendingUpdate?.let { release -> onUpdate(release) } }
     }
@@ -81,23 +97,39 @@ class HomeView @JvmOverloads constructor(
         onSubmitUrl: (String) -> Unit,
         searchEngine: () -> SearchEngine,
         onEdit: (Favorite) -> Unit,
+        onActions: (Favorite) -> Unit,
+        onAdd: () -> Unit,
         onHistory: () -> Unit,
         onDownloads: () -> Unit,
         onSettings: () -> Unit,
-        onUpdate: (Release) -> Unit
+        onUpdate: (Release) -> Unit,
+        suggestionsEnabled: () -> Boolean = { true }
     ) {
         this.repository = repository
         this.onOpen = onOpen
         this.onSubmitUrl = onSubmitUrl
         this.searchEngine = searchEngine
         this.onEdit = onEdit
+        this.onActions = onActions
+        this.onAdd = onAdd
         this.onHistory = onHistory
         this.onDownloads = onDownloads
         this.onSettings = onSettings
         this.onUpdate = onUpdate
+        this.suggestionsEnabled = suggestionsEnabled
         startIndex = HomeBackgrounds.indexFor(System.currentTimeMillis())
         background = backgroundDrawable
         applyGradient(0f)
+        urlInput.hint = context.getString(R.string.url_hint_engine, searchEngine().label)
+
+        suggestionController = SuggestionController(
+            field = urlInput,
+            panel = suggestions,
+            engine = searchEngine,
+            onPick = { text -> UrlNormalizer.resolve(text, searchEngine())?.let { onSubmitUrl(it) } },
+            enabled = suggestionsEnabled
+        )
+        alignSuggestions()
     }
 
     /**
@@ -113,6 +145,19 @@ class HomeView @JvmOverloads constructor(
         val to = HomeBackgrounds.ALL[(startIndex + step + 1) % n]
         val g = HomeBackgrounds.blend(from, to, position - step)
         backgroundDrawable.colors = intArrayOf(g.top, g.bottom)
+    }
+
+    /** The dropdown hangs under the search pill, wherever the layout put the pill. */
+    private fun alignSuggestions() {
+        urlInput.post {
+            val fieldAt = IntArray(2)
+            val selfAt = IntArray(2)
+            urlInput.getLocationInWindow(fieldAt)
+            getLocationInWindow(selfAt)
+            val lp = suggestions.layoutParams as LayoutParams
+            lp.topMargin = fieldAt[1] - selfAt[1] + urlInput.height + dp(8)
+            suggestions.layoutParams = lp
+        }
     }
 
     fun show() {
@@ -154,6 +199,15 @@ class HomeView @JvmOverloads constructor(
         // Nothing is on screen to animate. Left running, this keeps ticking
         // behind the WebView and straight through playback.
         stopCycle()
+        suggestionController?.cancel()
+    }
+
+    /** The grid holds as many 184dp cards as the screen has room for: five at 1080p, three on a
+     *  small box, never a clipped column. */
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val columns = ((w - dp(80)) / dp(CARD_FOOTPRINT_DP)).coerceIn(2, 7)
+        if (grid.columnCount != columns) grid.columnCount = columns
     }
 
     override fun onDetachedFromWindow() {
@@ -173,11 +227,14 @@ class HomeView @JvmOverloads constructor(
         val items = repository?.findAll().orEmpty()
         grid.removeAllViews()
         emptyHint.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        countBadge.text = items.size.toString()
+        countBadge.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+        grid.addView(addTile())
         items.forEach { grid.addView(card(it)) }
         if (!hadFocus) return
         // The dialog's own window holds input meanwhile, so seating focus here is what
         // the D-pad finds when it closes (#47): the moved or edited card, not the pill.
-        val target = focusUrl?.let { grid.findViewWithTag<View>(it) }
+        val target = focusUrl?.let { url -> grid.findViewWithTag<View>(url) }
         if (target?.requestFocus() != true && findFocus() == null) restoreFocus()
     }
 
@@ -199,35 +256,50 @@ class HomeView @JvmOverloads constructor(
     }
 
     /**
-     * The Downloads pill's icon turns plain accent while anything downloads. A single-colour
-     * tint (not a state list) keeps it red on the white focused pill too, like the bar's star.
+     * The Downloads quick action turns accent while anything downloads. A single-colour
+     * tint (not a state list) keeps it red on the white focused disc too, like the bar.
      */
     fun showDownloadsActive(active: Boolean) {
-        downloadsButton.compoundDrawableTintList = if (active) {
+        val button = findViewById<ImageButton>(R.id.homeDownloadsButton)
+        button.imageTintList = if (active) {
             ColorStateList.valueOf(context.getColor(R.color.accent))
         } else {
-            context.getColorStateList(R.color.pill_content)
+            context.getColorStateList(R.color.bar_icon_tint)
         }
+    }
+
+    private fun addTile(): View {
+        val v = LayoutInflater.from(context).inflate(R.layout.favorite_add_card, grid, false)
+        v.setOnClickListener { onAdd() }
+        v.setOnFocusChangeListener { card, hasFocus -> lift(card, hasFocus) }
+        return v
     }
 
     private fun card(fav: Favorite): View {
         val v = LayoutInflater.from(context).inflate(R.layout.favorite_card, grid, false)
         val letter = v.findViewById<TextView>(R.id.cardLetter)
         val title = v.findViewById<TextView>(R.id.cardTitle)
+        val host = v.findViewById<TextView>(R.id.cardHost)
         letter.text = fav.title.trim().take(1).uppercase().ifEmpty { "•" }
         letter.backgroundTintList = ColorStateList.valueOf(colorFor(fav.url))
         title.text = fav.title.ifBlank { fav.url }
+        host.text = UrlHost.of(fav.url)?.removePrefix("www.") ?: fav.url
         v.tag = fav.url
         v.setOnClickListener { onOpen(fav) }
-        v.setOnLongClickListener { onEdit(fav); true }
+        // Hold OK opens the actions; switching the star from a distance is one press away.
+        v.setOnLongClickListener { onActions(fav); true }
         // card_bg draws the white ring; this adds the lift, the scale and a medium-weight title.
         v.setOnFocusChangeListener { card, hasFocus ->
-            val s = if (hasFocus) FOCUS_SCALE else 1f
-            val z = if (hasFocus) FOCUS_LIFT_DP * resources.displayMetrics.density else 0f
-            card.animate().scaleX(s).scaleY(s).translationZ(z).setDuration(120).start()
+            lift(card, hasFocus)
             title.typeface = if (hasFocus) MEDIUM else Typeface.DEFAULT
         }
         return v
+    }
+
+    private fun lift(card: View, hasFocus: Boolean) {
+        val s = if (hasFocus) FOCUS_SCALE else 1f
+        val z = if (hasFocus) FOCUS_LIFT_DP * resources.displayMetrics.density else 0f
+        card.animate().scaleX(s).scaleY(s).translationZ(z).setDuration(120).start()
     }
 
     /** Stable pleasant color derived from the url. */
@@ -236,9 +308,14 @@ class HomeView @JvmOverloads constructor(
         return Color.HSVToColor(floatArrayOf(hue.toFloat(), 0.55f, 0.80f))
     }
 
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
     private companion object {
-        const val FOCUS_SCALE = 1.08f
+        const val FOCUS_SCALE = 1.06f
         const val FOCUS_LIFT_DP = 8f
+
+        /** A 168dp card plus its 8dp margins. */
+        const val CARD_FOOTPRINT_DP = 184
         val MEDIUM: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
         /** One pass through all six palettes: 20s per neighbouring pair. */

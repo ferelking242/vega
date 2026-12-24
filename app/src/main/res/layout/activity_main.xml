@@ -52,7 +52,7 @@
                 android:nextFocusLeft="@id/backButton"
                 android:nextFocusUp="@id/backButton"
                 android:nextFocusDown="@id/backButton"
-                android:src="@drawable/ic_back"
+                android:src="@drawable/broken_arrow_left"
                 android:contentDescription="@string/back" />
 
             <ImageButton
@@ -60,7 +60,7 @@
                 style="@style/Widget.Mrowser.BarIcon"
                 android:nextFocusUp="@id/reloadButton"
                 android:nextFocusDown="@id/reloadButton"
-                android:src="@drawable/ic_reload"
+                android:src="@drawable/broken_refresh"
                 android:contentDescription="@string/reload" />
 
             <ImageButton
@@ -68,7 +68,7 @@
                 style="@style/Widget.Mrowser.BarIcon"
                 android:nextFocusUp="@id/homeButton"
                 android:nextFocusDown="@id/homeButton"
-                android:src="@drawable/ic_home"
+                android:src="@drawable/broken_home"
                 android:contentDescription="@string/home" />
 
             <View style="@style/Widget.Mrowser.BarSeparator" />
@@ -103,7 +103,7 @@
                 style="@style/Widget.Mrowser.BarIcon"
                 android:nextFocusUp="@id/favoriteButton"
                 android:nextFocusDown="@id/favoriteButton"
-                android:src="@drawable/ic_star"
+                android:src="@drawable/broken_star"
                 android:contentDescription="@string/add_favorite" />
 
             <!-- Shield + blocked-count badge. The children copy the frame's focused state, so
@@ -128,7 +128,7 @@
                     android:layout_gravity="center"
                     android:duplicateParentState="true"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_shield"
+                    android:src="@drawable/broken_shield_tick"
                     android:tint="@color/bar_icon_tint" />
 
                 <TextView
@@ -156,7 +156,7 @@
                 style="@style/Widget.Mrowser.BarIcon"
                 android:nextFocusUp="@id/historyButton"
                 android:nextFocusDown="@id/historyButton"
-                android:src="@drawable/ic_history"
+                android:src="@drawable/broken_clock"
                 android:contentDescription="@string/history" />
 
             <!-- Draws a thin progress ring around its icon while anything downloads. -->
@@ -165,7 +165,7 @@
                 style="@style/Widget.Mrowser.BarIcon"
                 android:nextFocusUp="@id/downloadsButton"
                 android:nextFocusDown="@id/downloadsButton"
-                android:src="@drawable/ic_download"
+                android:src="@drawable/broken_document_download"
                 android:contentDescription="@string/downloads" />
 
             <!-- The page menu (Desktop site, Zoom): the bar's last control, so its RIGHT pins. -->
@@ -175,9 +175,20 @@
                 android:nextFocusRight="@id/moreButton"
                 android:nextFocusUp="@id/moreButton"
                 android:nextFocusDown="@id/moreButton"
-                android:src="@drawable/ic_more"
+                android:src="@drawable/broken_more"
                 android:contentDescription="@string/page_menu" />
         </LinearLayout>
+
+        <!-- The search-suggestion dropdown. Its width and offset are set from the address
+             field's own bounds (MainActivity.placeSuggestions), since the bar's leading
+             cluster is a runtime fact. Inside CursorLayout so the bar's focus search reaches it. -->
+        <net.mrowser.web.SuggestionPanel
+            android:id="@+id/urlSuggestions"
+            android:layout_width="320dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:layout_marginTop="84dp"
+            android:layout_marginStart="220dp" />
 
         <!-- A capsule with an accent play button; CursorLayout hit-tests its bounds for OK. -->
         <TextView
@@ -191,7 +202,7 @@
             android:gravity="center_vertical"
             android:paddingStart="8dp"
             android:paddingEnd="22dp"
-            android:drawableStart="@drawable/ic_play_chip"
+            android:drawableStart="@drawable/broken_play"
             android:drawablePadding="12dp"
             android:fontFamily="sans-serif-medium"
             android:text="@string/play_synced"
@@ -220,7 +231,7 @@
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_download_chip" />
+                android:src="@drawable/broken_document_download" />
 
             <TextView
                 android:id="@+id/downloadChipLabel"

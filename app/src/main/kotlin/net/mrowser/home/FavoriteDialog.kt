@@ -2,20 +2,129 @@ package net.mrowser.home
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.res.ColorStateList
+import android.text.InputType
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import net.mrowser.R
 import net.mrowser.data.Favorite
 import net.mrowser.data.FavoritesOps
 import net.mrowser.data.FavoritesRepository
+import net.mrowser.web.UrlHost
+import net.mrowser.web.UrlNormalizer
 
 /**
  * Edit (title + url), reorder, or delete a favorite. onChanged gets the url of the card that
  * should hold focus once the grid is rebuilt, or null when there is none (deleted).
  */
 object FavoriteDialog {
+
+    /** The per-bookmark actions, each with its Broken icon: what a held OK on a card opens. */
+    fun showActions(
+        context: Context,
+        repository: FavoritesRepository,
+        fav: Favorite,
+        onOpen: () -> Unit,
+        onChanged: (String?) -> Unit
+    ) {
+        val items = repository.findAll()
+        val actions = mutableListOf(
+            ActionDialog.Action(R.string.open_bookmark, R.drawable.broken_global, onSelect = onOpen),
+            ActionDialog.Action(R.string.edit_bookmark, R.drawable.broken_edit_2) {
+                show(context, repository, fav, onChanged)
+            }
+        )
+        if (items.size > 1) {
+            actions += ActionDialog.Action(R.string.move_left, R.drawable.broken_arrow_left_2) {
+                repository.move(fav.url, -1)
+                onChanged(fav.url)
+            }
+            actions += ActionDialog.Action(R.string.move_right, R.drawable.broken_arrow_right_2) {
+                repository.move(fav.url, 1)
+                onChanged(fav.url)
+            }
+        }
+        actions += ActionDialog.Action(R.string.delete_bookmark, R.drawable.broken_trash, danger = true) {
+            confirmDelete(context, repository, fav, onChanged)
+        }
+        ActionDialog.show(context, R.string.bookmark_actions, actions)
+    }
+
+    private fun confirmDelete(
+        context: Context,
+        repository: FavoritesRepository,
+        fav: Favorite,
+        onChanged: (String?) -> Unit
+    ) {
+        AlertDialog.Builder(context)
+            .setTitle(R.string.delete_bookmark_title)
+            .setMessage(context.getString(R.string.delete_bookmark_message, fav.title.ifBlank { fav.url }))
+            .setPositiveButton(R.string.delete) { _, _ ->
+                repository.remove(fav.url)
+                onChanged(null)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+            .also { DestructiveButton.apply(it, AlertDialog.BUTTON_POSITIVE) }
+    }
+
+    /** Add a bookmark by hand: the title is optional, the address is not. */
+    fun showAdd(context: Context, repository: FavoritesRepository, onAdded: (String) -> Unit) {
+        val builder = AlertDialog.Builder(context)
+        val ctx = builder.context
+        val density = ctx.resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val titleField = EditText(ctx).apply { hint = ctx.getString(R.string.title_hint) }
+        val urlField = EditText(ctx).apply {
+            hint = ctx.getString(R.string.bookmark_url_hint)
+            inputType = InputType.TYPE_TEXT_VARIATION_URI
+        }
+        val error = TextView(ctx).apply {
+            setTextColor(ctx.getColor(R.color.danger_text))
+            textSize = 13f
+            visibility = View.GONE
+            setPadding(dp(4), dp(4), dp(4), 0)
+        }
+        val container = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(26), dp(12), dp(26), dp(4))
+            clipChildren = false
+            clipToPadding = false
+            fun spaced(bottom: Int) = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(bottom) }
+            addView(titleField, spaced(10))
+            addView(urlField, spaced(6))
+            addView(error, spaced(4))
+        }
+        val dialog = builder
+            .setTitle(R.string.add_bookmark)
+            .setView(container)
+            .setPositiveButton(R.string.save, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dialog.setOnShowListener {
+            // Validate here so a bad address keeps the dialog open instead of closing it.
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val url = UrlNormalizer.normalize(urlField.text.toString())
+                if (url == null) {
+                    error.text = ctx.getString(R.string.bookmark_url_invalid)
+                    error.visibility = View.VISIBLE
+                    urlField.requestFocus()
+                    return@setOnClickListener
+                }
+                val title = titleField.text.toString().trim()
+                    .ifBlank { UrlHost.of(url)?.removePrefix("www.") ?: url }
+                repository.add(Favorite(title, url))
+                dialog.dismiss()
+                onAdded(url)
+            }
+        }
+        dialog.show()
+    }
 
     fun show(context: Context, repository: FavoritesRepository, fav: Favorite, onChanged: (String?) -> Unit) {
         val builder = AlertDialog.Builder(context)
@@ -30,11 +139,15 @@ object FavoriteDialog {
             setText(fav.url); hint = ctx.getString(R.string.url_hint)
         }
         // Built by hand, so given the dialog buttons' pill style explicitly.
-        fun moveButton(text: Int) = Button(ctx, null, 0, R.style.Widget_Mrowser_DialogButton).apply {
-            setText(text)
-        }
-        val moveLeft = moveButton(R.string.move_left)
-        val moveRight = moveButton(R.string.move_right)
+        fun moveButton(icon: Int, text: Int) =
+            Button(ctx, null, 0, R.style.Widget_Mrowser_DialogButton).apply {
+                setText(text)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+                compoundDrawableTintList = ColorStateList.valueOf(ctx.getColor(R.color.bar_icon))
+                compoundDrawablePadding = dp(8)
+            }
+        val moveLeft = moveButton(R.drawable.broken_arrow_left_2, R.string.move_left)
+        val moveRight = moveButton(R.drawable.broken_arrow_right_2, R.string.move_right)
         val moveRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             clipChildren = false // a focused pill scales up past the row's edge

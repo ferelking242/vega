@@ -5,15 +5,15 @@ import org.junit.Test
 
 class SearchEngineTest {
 
-    @Test fun `duckduckgo is the default`() = assertEquals(SearchEngine.DUCKDUCKGO, SearchEngine.DEFAULT)
+    @Test fun `google is the default`() = assertEquals(SearchEngine.GOOGLE, SearchEngine.DEFAULT)
 
     @Test fun `ids are stable`() = assertEquals(
         listOf("duckduckgo", "google", "bing", "brave", "startpage"), SearchEngine.values().map { it.id }
     )
 
     @Test fun `unknown or missing id falls back to the default`() {
-        assertEquals(SearchEngine.DUCKDUCKGO, SearchEngine.fromId(null))
-        assertEquals(SearchEngine.DUCKDUCKGO, SearchEngine.fromId("yahoo"))
+        assertEquals(SearchEngine.GOOGLE, SearchEngine.fromId(null))
+        assertEquals(SearchEngine.GOOGLE, SearchEngine.fromId("yahoo"))
         assertEquals(SearchEngine.BRAVE, SearchEngine.fromId("brave"))
     }
 

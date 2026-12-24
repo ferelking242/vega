@@ -14,8 +14,21 @@
     <string name="save">Save</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
-    <string name="move_left">◀ Move left</string>
-    <string name="move_right">Move right ▶</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="add_bookmark">Add bookmark</string>
+    <string name="open_bookmark">Open</string>
+    <string name="edit_bookmark">Edit</string>
+    <string name="delete_bookmark">Delete</string>
+    <string name="bookmark_actions">Bookmark</string>
+    <string name="delete_bookmark_title">Delete bookmark?</string>
+    <string name="delete_bookmark_message">%1$s will be removed from the home screen.</string>
+    <string name="bookmark_url_hint">Address, e.g. example.com</string>
+    <string name="bookmark_url_invalid">That is not a web address.</string>
+    <string name="bookmark_added">Bookmark added</string>
+    <string name="home_tagline">streaming browser</string>
+    <string name="url_hint_engine">Search %1$s or type an address</string>
     <string name="tracks_title">Tracks</string>
     <string name="track_video">Video quality</string>
     <string name="track_audio">Audio</string>
@@ -26,6 +39,7 @@
     <string name="subtitle_off">Off</string>
     <string name="sub_sync_label">Subtitle delay</string>
     <string name="sub_sync_value">%1$+.1fs</string>
+    <string name="sub_sync_reset">Subtitle delay — press to reset</string>
     <string name="sub_sync_earlier">Subtitles earlier</string>
     <string name="sub_sync_later">Subtitles later</string>
     <string name="history">History</string>
@@ -87,6 +101,49 @@
     <string name="update_download">Download</string>
     <string name="update_obtainium">Automatic updates</string>
     <string name="close">Close</string>
+
+    <!-- Search suggestions and passwords -->
+    <string name="search_suggestions_title">Search suggestions</string>
+    <string name="passwords_title">Passwords</string>
+    <string name="passwords_none">None saved</string>
+    <string name="passwords_count">%1$d saved</string>
+    <string name="password_no_username">no username</string>
+    <string name="password_delete_title">Delete login?</string>
+    <string name="password_delete_message">The login saved for %1$s will be removed.</string>
+    <string name="password_deleted">Login deleted</string>
+    <string name="password_row_description">Delete the login for %1$s</string>
+    <string name="password_saved">Login saved</string>
+    <string name="save_password_title">Save password?</string>
+    <string name="save_password_message">Sign in to %1$s as %2$s next time without typing it?</string>
+    <string name="save_password_save">Save</string>
+    <string name="save_password_not_now">Not now</string>
+    <string name="autofill_title">Fill saved passwords</string>
+
+    <!-- Pointer -->
+    <string name="cursor_size_title">Pointer size</string>
+    <string name="cursor_size_small">Small</string>
+    <string name="cursor_size_normal">Normal</string>
+    <string name="cursor_size_large">Large</string>
+    <string name="cursor_snap_title">Snap onto buttons</string>
+
+    <!-- Player settings -->
+    <string name="player_settings">Player settings</string>
+    <string name="subtitles">Subtitles</string>
+    <string name="resize_mode">Screen fit</string>
+    <string name="resize_fit">Fit</string>
+    <string name="resize_fill">Fill</string>
+    <string name="resize_zoom">Zoom</string>
+    <string name="resize_stretch">Stretch</string>
+    <string name="subtitle_size">Subtitle size</string>
+    <string name="subtitle_size_small">Small</string>
+    <string name="subtitle_size_normal">Normal</string>
+    <string name="subtitle_size_large">Large</string>
+    <string name="subtitle_size_huge">Huge</string>
+    <string name="subtitle_background">Subtitle background</string>
+    <string name="seek_step">Skip step</string>
+    <string name="seek_step_value">%1$d s</string>
+    <string name="seek_back_by">Back %1$d seconds</string>
+    <string name="seek_forward_by">Forward %1$d seconds</string>
     <string name="update_downloading">Downloading… %1$s / %2$s</string>
     <string name="update_downloading_starting">Downloading…</string>
     <string name="update_downloading_unknown">Downloading… %1$s</string>

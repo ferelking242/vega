@@ -14,7 +14,7 @@ enum class SearchEngine(val id: String, val label: String, private val prefix: S
     fun searchUrl(query: String): String = prefix + URLEncoder.encode(query, "UTF-8")
 
     companion object {
-        val DEFAULT = DUCKDUCKGO
+        val DEFAULT = GOOGLE
 
         /** The engine with this [id]; the default for null or an id no longer known. */
         fun fromId(id: String?): SearchEngine = values().firstOrNull { it.id == id } ?: DEFAULT

@@ -19,9 +19,17 @@ object SettingsJson {
             .put("matchFrameRate", settings.matchFrameRate)
             .put("matchResolution", settings.matchResolution)
             .put("searchEngine", settings.searchEngine.id)
+            .put("suggestionsEnabled", settings.suggestionsEnabled)
+            .put("autofillEnabled", settings.autofillEnabled)
+            .put("cursorSize", settings.cursorSize.name)
+            .put("cursorSnap", settings.cursorSnap)
             .put("desktopByDefault", settings.desktopByDefault)
             .put("desktopOverride", JSONObject(settings.desktopOverride.toSortedMap()))
             .put("zoomBySite", JSONObject(settings.zoomBySite.toSortedMap()))
+            .put("playerResize", settings.playerResize.name)
+            .put("subtitleScale", settings.subtitleScale.name)
+            .put("subtitleBackground", settings.subtitleBackground)
+            .put("seekStepSeconds", settings.seekStepSeconds)
             .put("seeded", settings.seeded)
             .put("navHintShown", settings.navHintShown)
             .toString()
@@ -40,9 +48,17 @@ object SettingsJson {
                 matchFrameRate = o.optBoolean("matchFrameRate", defaults.matchFrameRate),
                 matchResolution = o.optBoolean("matchResolution", defaults.matchResolution),
                 searchEngine = SearchEngine.fromId(o.optString("searchEngine", null)),
+                suggestionsEnabled = o.optBoolean("suggestionsEnabled", defaults.suggestionsEnabled),
+                autofillEnabled = o.optBoolean("autofillEnabled", defaults.autofillEnabled),
+                cursorSize = enumOrDefault(o.optString("cursorSize"), defaults.cursorSize),
+                cursorSnap = o.optBoolean("cursorSnap", defaults.cursorSnap),
                 desktopByDefault = o.optBoolean("desktopByDefault", defaults.desktopByDefault),
                 desktopOverride = desktopMap(o.optJSONObject("desktopOverride")),
                 zoomBySite = zoomMap(o.optJSONObject("zoomBySite")),
+                playerResize = enumOrDefault(o.optString("playerResize"), defaults.playerResize),
+                subtitleScale = enumOrDefault(o.optString("subtitleScale"), defaults.subtitleScale),
+                subtitleBackground = o.optBoolean("subtitleBackground", defaults.subtitleBackground),
+                seekStepSeconds = seekStep(o.optInt("seekStepSeconds", defaults.seekStepSeconds)),
                 seeded = o.optBoolean("seeded", defaults.seeded),
                 navHintShown = o.optBoolean("navHintShown", defaults.navHintShown)
             )
@@ -50,6 +66,10 @@ object SettingsJson {
             Settings()
         }
     }
+
+    /** The shipped skip steps only: a hand-edited file must not produce a 0s button. */
+    private fun seekStep(seconds: Int): Int =
+        if (seconds in listOf(5, 10, 30, 60)) seconds else Settings().seekStepSeconds
 
     /** Entries whose value is not a boolean, or whose key is blank, are skipped. */
     private fun desktopMap(obj: JSONObject?): Map<String, Boolean> {

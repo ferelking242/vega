@@ -45,6 +45,7 @@ import net.mrowser.data.Favorite
 import net.mrowser.data.FavoritesBackup
 import net.mrowser.data.FavoritesBackupFile
 import net.mrowser.data.HistoryEntry
+import net.mrowser.data.JsonCredentialsStore
 import net.mrowser.data.JsonFavoritesStore
 import net.mrowser.data.JsonHistoryStore
 import net.mrowser.data.JsonSettingsStore
@@ -94,8 +95,11 @@ import net.mrowser.web.PageLoadEvents
 import net.mrowser.web.PageLoadState
 import net.mrowser.web.PageMenu
 import net.mrowser.web.PageZoom
+import net.mrowser.web.PasswordAutofill
 import net.mrowser.web.RegistrableDomain
 import net.mrowser.web.SiteSettings
+import net.mrowser.web.SuggestionController
+import net.mrowser.web.SuggestionPanel
 import net.mrowser.web.UrlDisplay
 import net.mrowser.web.UrlHost
 import net.mrowser.web.UrlNormalizer
@@ -120,6 +124,10 @@ class MainActivity : Activity() {
     private lateinit var history: JsonHistoryStore
     private lateinit var historyView: HistoryView
     private lateinit var settings: JsonSettingsStore
+    private lateinit var credentials: JsonCredentialsStore
+    private lateinit var autofill: PasswordAutofill
+    private lateinit var suggestions: SuggestionController
+    private lateinit var urlSuggestions: SuggestionPanel
     private lateinit var settingsView: SettingsView
     private lateinit var pageErrorView: PageErrorView
     private lateinit var externalLinks: ExternalIntentLauncher
@@ -308,6 +316,7 @@ class MainActivity : Activity() {
         downloadsView = findViewById(R.id.downloadsView)
         pageErrorView = findViewById(R.id.pageErrorView)
         val bar = findViewById<View>(R.id.chromeBar)
+        urlSuggestions = findViewById(R.id.urlSuggestions)
         val backButton = findViewById<ImageButton>(R.id.backButton)
         val reloadButton = findViewById<ImageButton>(R.id.reloadButton)
         favoriteButton = findViewById(R.id.favoriteButton)
@@ -322,6 +331,7 @@ class MainActivity : Activity() {
         favorites = JsonFavoritesStore(File(filesDir, "favorites.json"))
         history = JsonHistoryStore(File(filesDir, "history.json"))
         settings = JsonSettingsStore(File(filesDir, "settings.json"))
+        credentials = JsonCredentialsStore(File(filesDir, "logins.json"))
         seedDefaultFavorites()
 
         updateIo = Executors.newSingleThreadExecutor()
@@ -394,6 +404,7 @@ class MainActivity : Activity() {
                 httpErrorStatus = 0
                 httpErrorAction = PageError.HttpErrorAction.IGNORE
                 recordHistory(url, webView.title)
+                autofill.onPageFinished(url)
                 // Opening from home starts a fresh tab: drop any prior back-stack so
                 // BACK at this page reaches root (close-tab) instead of walking old
                 // pages / leftover about:blank entries from a previous tab.
@@ -443,6 +454,10 @@ class MainActivity : Activity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
+            // The WebView's own form memory, plus Android autofill for anything the app's
+            // own login store does not cover (see PasswordAutofill).
+            @Suppress("DEPRECATION")
+            saveFormData = true
             // Route window.open / target="_blank" through onCreateWindow so it can be refused.
             // Left at the default false, the WebView silently loads the pop-up over the current
             // page instead, which is the behaviour being fixed.
@@ -457,12 +472,22 @@ class MainActivity : Activity() {
             allowUniversalAccessFromFileURLs = false
             allowContentAccess = false
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            webView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
+        }
         defaultUa = webView.settings.userAgentString
         desktopUa = DesktopUserAgent.from(defaultUa)
         uaDesktop = false
 
         chrome = ChromeController(bar, urlInput, webView)
-        val cursor = CursorController(webView, { settings.get().cursorSpeed.multiplier }) { layout.invalidate() }
+        autofill = PasswordAutofill(this, credentials) { settings.get().autofillEnabled }
+        autofill.attach(webView)
+        val cursor = CursorController(
+            webView,
+            { settings.get().cursorSpeed.multiplier },
+            { settings.get().cursorSnap }
+        ) { layout.invalidate() }
+        layout.cursorRadiusDp = { settings.get().cursorSize.radiusDp }
         layout.webView = webView
         layout.cursor = cursor
         layout.chrome = chrome
@@ -492,6 +517,19 @@ class MainActivity : Activity() {
             onSubmitUrl = { openUrl(it) },
             searchEngine = { settings.get().searchEngine },
             onEdit = { fav -> FavoriteDialog.show(this, favorites, fav) { url -> homeView.refresh(url) } },
+            onActions = { fav ->
+                FavoriteDialog.showActions(
+                    this, favorites, fav,
+                    onOpen = { openUrl(fav.url) },
+                    onChanged = { url -> homeView.refresh(url) }
+                )
+            },
+            onAdd = {
+                FavoriteDialog.showAdd(this, favorites) { url ->
+                    homeView.refresh(url)
+                    Toast.makeText(this, R.string.bookmark_added, Toast.LENGTH_SHORT).show()
+                }
+            },
             onHistory = { showHistory(fromHome = true) },
             onDownloads = { showDownloads(fromHome = true) },
             onSettings = { showSettings() },
@@ -500,7 +538,8 @@ class MainActivity : Activity() {
                     this, release, ::ensureStoragePermission, ::openObtainium,
                     onEnqueued = { downloads.kick() }
                 )
-            }
+            },
+            suggestionsEnabled = { settings.get().suggestionsEnabled }
         )
         // Straight from the cache, so the line is there on the first frame; then once more if
         // today's check turns something up. Once per process launch, not per home show.
@@ -532,6 +571,10 @@ class MainActivity : Activity() {
         )
         settingsView.bind(settings) { adBlocker.list }
         settingsView.bindFavorites(onExport = ::exportFavorites, onImport = ::importFavorites)
+        settingsView.bindPasswords(
+            onManage = { PasswordAutofill.showManager(this, credentials) },
+            count = { credentials.count() }
+        )
         pageErrorView.bind(onRetry = ::retryFromError, onBack = ::backFromError, onHome = ::closeToHome)
         // Focus that drops onto the page while the error screen owns it (the WebView took it back
         // after a certificate error from home, on the TV) is put back at once, rather than
@@ -595,15 +638,25 @@ class MainActivity : Activity() {
         }
         // The field sits mid-bar now, so LEFT/RIGHT must leave it rather than walk the caret
         // through the whole URL first. Typing happens in the IME, which takes the D-pad itself.
-        urlInput.setOnKeyListener { v, keyCode, event ->
-            val direction = when (keyCode) {
-                KeyEvent.KEYCODE_DPAD_LEFT -> View.FOCUS_LEFT
-                KeyEvent.KEYCODE_DPAD_RIGHT -> View.FOCUS_RIGHT
-                else -> return@setOnKeyListener false
+        // The suggestion controller owns the field's key listener: DOWN opens the dropdown.
+        suggestions = SuggestionController(
+            field = urlInput,
+            panel = urlSuggestions,
+            engine = { settings.get().searchEngine },
+            onPick = { text -> UrlNormalizer.resolve(text, settings.get().searchEngine)?.let { openUrl(it) } },
+            extraKeys = { keyCode, event ->
+                val direction = when (keyCode) {
+                    KeyEvent.KEYCODE_DPAD_LEFT -> View.FOCUS_LEFT
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> View.FOCUS_RIGHT
+                    else -> return@SuggestionController false
+                }
+                if (event.action == KeyEvent.ACTION_DOWN) {
+                    urlInput.focusSearch(direction)?.requestFocus()
+                }
+                true
             }
-            if (event.action == KeyEvent.ACTION_DOWN) v.focusSearch(direction)?.requestFocus()
-            true
-        }
+        )
+        urlSuggestions.post { placeSuggestions(urlSuggestions, urlInput) }
         // The first edit turns the page's URL into the user's own text: plain, and no lock.
         urlInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -616,6 +669,7 @@ class MainActivity : Activity() {
         })
         urlInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO) {
+                suggestions.cancel()
                 UrlNormalizer.resolve(urlInput.text.toString(), settings.get().searchEngine)?.let { openUrl(it) }
                 true
             } else {
@@ -658,6 +712,10 @@ class MainActivity : Activity() {
      *  capsule's right-hand cluster is level with home's History and settings buttons, so
      *  RIGHT from home's address field jumped behind the overlay and got pulled back. */
     private fun hideAllOverlays() {
+        if (::layout.isInitialized) {
+            layout.cursor.clearTarget()
+            layout.cursor.resumeDetection()
+        }
         pageMenu.dismiss()
         chrome.dismiss()
         homeView.hide()
@@ -681,6 +739,24 @@ class MainActivity : Activity() {
     private fun overlayVisible(): Boolean = homeView.visibility == View.VISIBLE ||
         historyView.visibility == View.VISIBLE || downloadsView.visibility == View.VISIBLE ||
         settingsView.visibility == View.VISIBLE
+
+    /**
+     * Hangs the suggestion dropdown under the bar's address field. The bar's geometry is a
+     * runtime fact (three leading buttons, two separators), so the panel is placed from the
+     * field's own window position rather than from a guessed margin.
+     */
+    private fun placeSuggestions(panel: SuggestionPanel, field: EditText) {
+        val fieldAt = IntArray(2)
+        val layoutAt = IntArray(2)
+        field.getLocationInWindow(fieldAt)
+        layout.getLocationInWindow(layoutAt)
+        val params = panel.layoutParams as ViewGroup.MarginLayoutParams
+        params.width = field.width
+        params.leftMargin = fieldAt[0] - layoutAt[0]
+        params.topMargin = fieldAt[1] - layoutAt[1] + field.height + (8 * resources.displayMetrics.density).toInt()
+        panel.layoutParams = params
+        panel.requestLayout()
+    }
 
     private fun isWebUrl(url: String): Boolean =
         url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
@@ -1169,7 +1245,7 @@ class MainActivity : Activity() {
         showingPageUrl = true
         urlInput.setText(text)
         showingPageUrl = false
-        val lock = if (parts?.secure == true) R.drawable.ic_lock else 0
+        val lock = if (parts?.secure == true) R.drawable.broken_lock else 0
         urlInput.setCompoundDrawablesRelativeWithIntrinsicBounds(lock, 0, 0, 0)
     }
 
@@ -1288,7 +1364,7 @@ class MainActivity : Activity() {
      *  outline star in the bar's usual light/dark-on-focus tint. */
     private fun updateFavoriteIcon() {
         val saved = webView.url?.let { isFavorite(it) } ?: false
-        favoriteButton.setImageResource(if (saved) R.drawable.ic_star_filled else R.drawable.ic_star)
+        favoriteButton.setImageResource(if (saved) R.drawable.broken_star_solid else R.drawable.broken_star)
         favoriteButton.imageTintList =
             if (saved) ColorStateList.valueOf(getColor(R.color.accent)) else getColorStateList(R.color.bar_icon_tint)
     }

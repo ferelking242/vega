@@ -5,13 +5,30 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
+    <!-- Broken glyphs on every control, an accent timeline, and the increment buttons following
+         the Skip step setting (set in code: media3 takes those in milliseconds). -->
     <androidx.media3.ui.PlayerView
         android:id="@+id/playerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:surface_type="surface_view"
         app:show_subtitle_button="false"
-        app:resize_mode="fit" />
+        app:resize_mode="fit"
+        app:play_icon="@drawable/broken_play"
+        app:pause_icon="@drawable/broken_pause"
+        app:rewind_icon="@drawable/broken_backward_10_seconds"
+        app:fastforward_icon="@drawable/broken_forward_10_seconds"
+        app:previous_icon="@drawable/broken_previous"
+        app:next_icon="@drawable/broken_arrow_right"
+        app:played_color="@color/accent"
+        app:scrubber_color="@color/on_surface"
+        app:buffered_color="#66FFFFFF"
+        app:unplayed_color="#38FFFFFF"
+        app:ad_marker_color="@color/accent"
+        app:bar_height="4dp"
+        app:touch_target_height="48dp"
+        app:show_buffering="when_playing"
+        app:animation_enabled="true" />
 
     <!-- The sub-sync capsule: 40dp tall with 5dp padding all round, so the 30dp buttons sit
          concentric. Icons are vectors, exactly centred (text glyphs sat off-centre). -->
@@ -33,7 +50,7 @@
             android:layout_height="30dp"
             android:background="@drawable/sync_pill_bg"
             android:scaleType="center"
-            android:src="@drawable/ic_cc"
+            android:src="@drawable/broken_subtitle"
             android:tint="@color/bar_icon_tint"
             android:contentDescription="@string/track_subtitles"
             android:nextFocusRight="@id/subSyncMinus" />
@@ -52,7 +69,7 @@
             android:layout_marginStart="2dp"
             android:background="@drawable/bar_icon_bg"
             android:scaleType="center"
-            android:src="@drawable/ic_minus"
+            android:src="@drawable/broken_minus"
             android:tint="@color/bar_icon_tint"
             android:contentDescription="@string/sub_sync_earlier"
             android:nextFocusLeft="@id/subSyncSubs"
@@ -76,7 +93,7 @@
             android:layout_marginStart="2dp"
             android:background="@drawable/bar_icon_bg"
             android:scaleType="center"
-            android:src="@drawable/ic_plus"
+            android:src="@drawable/broken_add"
             android:tint="@color/bar_icon_tint"
             android:contentDescription="@string/sub_sync_later"
             android:nextFocusLeft="@id/subSyncMinus" />

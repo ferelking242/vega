@@ -9,6 +9,10 @@
 
     <!-- Design tokens shared by the bar, the dialogs and the screens. -->
     <color name="card_surface">#FF1C1A1A</color>
+    <!-- A bookmark card's resting gradient: the card surface, a shade darker at the bottom. -->
+    <color name="card_surface_end">#FF171515</color>
+    <!-- The dashed outline of the "add bookmark" tile. -->
+    <color name="add_outline">#66E50914</color>
     <color name="hairline">#14FFFFFF</color>
     <color name="hairline_soft">#12FFFFFF</color>
     <!-- Buttons and text fields at rest. -->

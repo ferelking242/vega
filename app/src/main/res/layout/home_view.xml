@@ -1,139 +1,214 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The home screen: wordmark and quick actions, the search field, then the bookmark grid.
+     The suggestion dropdown sits outside the scrolling content so it can overlap the grid
+     (a FrameLayout child positioned under the field), and the update pill stays at the bottom. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="32dp"
     android:clipChildren="false"
     android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingBottom="24dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="40dp"
+        android:paddingEnd="40dp"
+        android:paddingTop="32dp"
+        android:paddingBottom="20dp"
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textColor="@color/on_surface"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:paddingEnd="24dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
-        <!-- The address pill, history pill and settings circle share the capsule bar's shapes. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="@color/on_surface"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:letterSpacing="-0.02" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="@string/home_tagline"
+                android:textColor="@color/text_dim"
+                android:textSize="13sp"
+                android:letterSpacing="0.08"
+                android:textAllCaps="true" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/homeHistoryButton"
+                style="@style/Widget.Mrowser.HomeAction"
+                android:src="@drawable/broken_clock"
+                android:contentDescription="@string/history" />
+
+            <ImageButton
+                android:id="@+id/homeDownloadsButton"
+                style="@style/Widget.Mrowser.HomeAction"
+                android:src="@drawable/broken_document_download"
+                android:contentDescription="@string/downloads" />
+
+            <ImageButton
+                android:id="@+id/homeSettingsButton"
+                style="@style/Widget.Mrowser.HomeAction"
+                android:src="@drawable/broken_setting_2"
+                android:contentDescription="@string/settings" />
+        </LinearLayout>
+
+        <!-- The search field: the app's front door, so it gets the full width and a tall pill. -->
         <EditText
             android:id="@+id/homeUrlInput"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="18dp"
             android:background="@drawable/home_field_bg"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
             android:paddingTop="0dp"
             android:paddingBottom="0dp"
             android:gravity="center_vertical"
-            android:drawableStart="@drawable/ic_search"
-            android:drawableTint="@color/text_dim"
-            android:drawablePadding="10dp"
+            android:drawableStart="@drawable/broken_search_normal"
+            android:drawableTint="@color/text_secondary"
+            android:drawablePadding="12dp"
             android:singleLine="true"
-            android:textSize="17sp"
+            android:textSize="18sp"
             android:hint="@string/url_hint"
             android:imeOptions="actionGo"
             android:inputType="textUri"
+            android:selectAllOnFocus="true"
             android:textColor="@color/on_surface"
             android:textColorHint="@color/hint" />
 
-        <Button
-            android:id="@+id/homeHistoryButton"
-            style="@style/Widget.Mrowser.Pill"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:drawableStart="@drawable/ic_history_20"
-            android:text="@string/history" />
-
-        <Button
-            android:id="@+id/homeDownloadsButton"
-            style="@style/Widget.Mrowser.Pill"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:drawableStart="@drawable/ic_download_20"
-            android:text="@string/downloads" />
-
-        <ImageButton
-            android:id="@+id/homeSettingsButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="16dp"
-            android:background="@drawable/circle_bg"
-            android:scaleType="center"
-            android:src="@drawable/ic_settings"
-            android:tint="@color/pill_content"
-            android:stateListAnimator="@animator/bar_focus_scale"
-            android:contentDescription="@string/settings" />
-    </LinearLayout>
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:fillViewport="true">
-
-        <FrameLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipChildren="false">
-
-            <GridLayout
-                android:id="@+id/favoritesGrid"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clipChildren="false"
-                android:columnCount="4" />
+            android:layout_marginTop="22dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <TextView
-                android:id="@+id/emptyHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/bookmarks"
+                android:textColor="@color/on_surface"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/homeCount"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/count_badge_bg"
+                android:gravity="center"
+                android:minWidth="26dp"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <Button
+                android:id="@+id/homeAddButton"
+                style="@style/Widget.Mrowser.Pill"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:drawableStart="@drawable/broken_add"
+                android:drawablePadding="8dp"
+                android:text="@string/add_bookmark" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:fillViewport="true">
+
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:paddingTop="80dp"
-                android:text="@string/favorites_empty"
-                android:textColor="@color/hint"
-                android:textSize="18sp"
-                android:visibility="gone" />
-        </FrameLayout>
-    </ScrollView>
+                android:clipChildren="false">
 
-    <!-- Bottom-left, deliberately quiet: a small pill with an accent dot, white when focused.
-         `gone` by default so the favorites grid keeps its full height. -->
-    <Button
-        android:id="@+id/homeUpdateButton"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:layout_gravity="start"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/update_pill_bg"
-        android:stateListAnimator="@null"
-        android:minHeight="40dp"
-        android:minWidth="0dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="0dp"
-        android:paddingBottom="0dp"
-        android:drawableStart="@drawable/update_dot"
-        android:drawablePadding="8dp"
-        android:text="@string/update_available"
-        android:textAllCaps="false"
-        android:textColor="@color/pill_content"
-        android:textSize="14sp"
-        android:visibility="gone" />
-</LinearLayout>
+                <GridLayout
+                    android:id="@+id/favoritesGrid"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:columnCount="5" />
+
+                <TextView
+                    android:id="@+id/emptyHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="90dp"
+                    android:drawableTop="@drawable/broken_bookmark"
+                    android:drawableTint="@color/text_dim"
+                    android:drawablePadding="16dp"
+                    android:gravity="center"
+                    android:paddingTop="40dp"
+                    android:paddingStart="40dp"
+                    android:paddingEnd="40dp"
+                    android:text="@string/favorites_empty"
+                    android:textColor="@color/hint"
+                    android:textSize="18sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </ScrollView>
+
+        <Button
+            android:id="@+id/homeUpdateButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_gravity="start"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/update_pill_bg"
+            android:stateListAnimator="@null"
+            android:minHeight="40dp"
+            android:minWidth="0dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
+            android:drawableStart="@drawable/update_dot"
+            android:drawablePadding="8dp"
+            android:text="@string/update_available"
+            android:textAllCaps="false"
+            android:textColor="@color/pill_content"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Positioned under the search field (HomeView aligns it, since the bar's height is a
+         runtime fact); it floats over the grid, never resizing it. -->
+    <net.mrowser.web.SuggestionPanel
+        android:id="@+id/homeSuggestions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginStart="40dp"
+        android:layout_marginEnd="40dp" />
+</FrameLayout>
