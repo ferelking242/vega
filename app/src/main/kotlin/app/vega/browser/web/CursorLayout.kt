@@ -4,7 +4,9 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
@@ -57,34 +59,55 @@ class CursorLayout @JvmOverloads constructor(
     /** The pointer's radius in dp, from Settings: small by default, never hiding a 20px icon. */
     var cursorRadiusDp: () -> Float = { 5f }
 
+    /**
+     * The chrome bar, so the pointer can reach it: the tab strip and the capsule are native
+     * views, not page content, and without this the pointer could never press one.
+     */
+    var bar: View? = null
+
     private val density = resources.displayMetrics.density
-    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#E50914") }
-    private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+
+    /** The pointer itself: accent fill under a white edge, so it reads on any page colour. */
+    private val pointerFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F5E50914") }
+    private val pointerEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.4f * density
-        color = Color.parseColor("#E6FFFFFF")
-    }
-    private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 1.4f * density
+        strokeWidth = 1.5f * density
+        strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
-        color = Color.parseColor("#B3FFFFFF")
+        color = Color.parseColor("#F2FFFFFF")
     }
-    private val targetFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = Color.parseColor("#1FE50914")
+    private val pointerHalo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3.2f * density
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+        color = Color.parseColor("#F2FFFFFF")
     }
+
+    /** The white body under the hand's accent parts: the outline, without any seams. */
+    private val pointerHaloFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F2FFFFFF") }
+
+    /** The ring around a small target: a hairline, never a filled block over the page. */
     private val targetStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 2f * density
+        strokeWidth = 1.6f * density
         color = Color.parseColor("#F2E50914")
     }
-    private val cornerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2f * density
-        strokeCap = Paint.Cap.ROUND
-        color = Color.parseColor("#FFFFFFFF")
+
+    /** The arrow outline, in its own normalised coordinates (tip at 0,0, size 1 tall). */
+    private val arrowUnit = Path().apply {
+        moveTo(0f, 0f)
+        lineTo(0f, 0.846f)
+        lineTo(0.318f, 0.667f)
+        lineTo(0.591f, 1f)
+        lineTo(0.818f, 0.944f)
+        lineTo(0.564f, 0.631f)
+        lineTo(1f, 0.631f)
+        close()
     }
+    private val shapePath = Path()
+    private val shapeMatrix = Matrix()
+    private val caretPaints = arrayOf(pointerHalo, pointerEdge)
     private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2f * density
@@ -142,8 +165,9 @@ class CursorLayout @JvmOverloads constructor(
             return true
         }
         // While the bar is up it takes the keys: let focus search move through its buttons
-        // and the URL field instead of driving the cursor.
-        if (chrome.isVisible) return super.dispatchKeyEvent(event)
+        // and the URL field instead of driving the cursor. The pointer keeps them only when it
+        // has been walked onto the bar, which is how a tab pill is pressed from the sofa.
+        if (chrome.isVisible && !pointerOnBar()) return super.dispatchKeyEvent(event)
 
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> return handleOk(event)
@@ -163,11 +187,65 @@ class CursorLayout @JvmOverloads constructor(
             KeyEvent.KEYCODE_DPAD_LEFT -> -1 to 0
             else -> 1 to 0
         }
+        if (event.action == KeyEvent.ACTION_DOWN && dy < 0 && cursor.y <= TOP_EDGE_PX * density) {
+            // Pushed against the top edge: the bar appears and the pointer lands on the tab
+            // strip, ready to press a pill or its close cross without a round trip to MENU.
+            takeOverBar()
+            return true
+        }
         when (event.action) {
             KeyEvent.ACTION_DOWN -> cursor.startMove(dx, dy)
             KeyEvent.ACTION_UP -> cursor.stopMove()
         }
         return true
+    }
+
+    /**
+     * Brings the bar up and hands it to the pointer. A bar that was already up (a peek, or MENU)
+     * has the URL field focused, and focus search would keep the keys: the focus is moved off the
+     * bar so the pointer can walk it.
+     */
+    private fun takeOverBar() {
+        if (!chrome.isVisible) chrome.revealForPointer()
+        if (bar?.findFocus() is android.widget.EditText) webView.requestFocus()
+        cursor.placeAt(width / 2f, BAR_POINTER_DP * density)
+    }
+
+    /** Whether the pointer is on the bar itself, with no text field focused to hand keys to. */
+    private fun pointerOnBar(): Boolean {
+        val bar = bar ?: return false
+        if (bar.visibility != View.VISIBLE) return false
+        if (bar.findFocus() is android.widget.EditText) return false
+        val barWidth = if (bar.width > 0) bar.width else width
+        val barHeight = if (bar.height > 0) bar.height else BAR_FALLBACK_DP * density
+        return cursor.x >= bar.left && cursor.x <= bar.left + barWidth &&
+            cursor.y >= bar.top && cursor.y <= bar.top + barHeight
+    }
+
+    /** OK on the bar presses the deepest clickable view under the pointer. */
+    private fun clickOnBar(): Boolean {
+        val bar = bar ?: return false
+        if (!pointerOnBar()) return false
+        val hit = deepestClickable(bar, cursor.x - bar.left, cursor.y - bar.top) ?: return false
+        if (hit is android.widget.EditText) {
+            // A text field has no click of its own: being pressed means being focused.
+            hit.requestFocus()
+            return true
+        }
+        hit.performClick()
+        return true
+    }
+
+    private fun deepestClickable(view: View, localX: Float, localY: Float): View? {
+        if (view.visibility != View.VISIBLE) return null
+        if (localX < 0f || localY < 0f || localX > view.width || localY > view.height) return null
+        if (view is ViewGroup) {
+            for (i in view.childCount - 1 downTo 0) {
+                val child = view.getChildAt(i)
+                deepestClickable(child, localX - child.left, localY - child.top)?.let { return it }
+            }
+        }
+        return if (view.isClickable || view.isFocusable) view else null
     }
 
     private fun handleOk(event: KeyEvent): Boolean {
@@ -182,6 +260,7 @@ class CursorLayout @JvmOverloads constructor(
                 longPressHandler.removeCallbacks(longPress)
                 if (!longPressed) {
                     when {
+                        clickOnBar() -> Unit
                         chipContains(playChip, cursor.x, cursor.y) -> onChipClick()
                         chipContains(downloadChip, cursor.x, cursor.y) -> onDownloadChipClick()
                         else -> {
@@ -251,33 +330,25 @@ class CursorLayout @JvmOverloads constructor(
         super.dispatchDraw(canvas)
         if (cursor.mode != CursorController.Mode.CURSOR) return
 
-        // The box under the pointer: a soft accent plate, a ring, and four corner ticks, so
-        // the user can see exactly what OK will press before pressing it.
+        // A small target gets a hairline ring, so the user sees what OK will press. Nothing is
+        // ever filled in: a link can be a whole hero image, and a plate over it hides the page.
         val t = cursor.target
         if (t != null) {
-            val inset = 2f * density
-            targetBounds.set(
-                t.left + inset, t.top + inset,
-                (t.right - inset).coerceAtLeast(t.left + inset),
-                (t.bottom - inset).coerceAtLeast(t.top + inset)
-            )
-            val radius = TARGET_CORNER_DP * density
-            canvas.drawRoundRect(targetBounds, radius, radius, targetFillPaint)
+            val inset = 1.5f * density
+            targetBounds.set(t.left - inset, t.top - inset, t.right + inset, t.bottom + inset)
+            val radius = (TARGET_CORNER_DP * density).coerceAtMost(targetBounds.height() / 2f)
             canvas.drawRoundRect(targetBounds, radius, radius, targetStrokePaint)
-            drawCorners(canvas, targetBounds)
         }
 
-        val r = cursorRadiusDp() * density
+        val size = pointerSize()
         if (ripple in 0f..1f) {
             ripplePaint.alpha = ((1f - ripple) * 200).toInt().coerceIn(0, 255)
-            canvas.drawCircle(rippleX, rippleY, r + ripple * RIPPLE_DP * density, ripplePaint)
+            canvas.drawCircle(rippleX, rippleY, size * 0.35f + ripple * RIPPLE_DP * density, ripplePaint)
         }
-        canvas.drawCircle(cursor.x, cursor.y, r, dotPaint)
-        canvas.drawCircle(cursor.x, cursor.y, r, outlinePaint)
-        drawTicks(canvas, cursor.x, cursor.y, r)
+        drawPointer(canvas, cursor.x, cursor.y, size)
 
         if (busy && isAttachedToWindow) {
-            val ring = r + BUSY_GAP_DP * density
+            val ring = size * 0.5f + BUSY_GAP_DP * density
             busyBounds.set(cursor.x - ring, cursor.y - ring, cursor.x + ring, cursor.y + ring)
             val angle = (SystemClock.uptimeMillis() % BUSY_PERIOD_MS) * 360f / BUSY_PERIOD_MS
             canvas.drawArc(busyBounds, angle, BUSY_SWEEP_DEG, false, busyArcPaint)
@@ -285,31 +356,58 @@ class CursorLayout @JvmOverloads constructor(
         }
     }
 
-    /** Four short strokes outside the dot: the pointer stays visible on any page colour. */
-    private fun drawTicks(canvas: Canvas, x: Float, y: Float, r: Float) {
-        val near = r + 2.5f * density
-        val far = r + 5.5f * density
-        canvas.drawLine(x, y - near, x, y - far, tickPaint)
-        canvas.drawLine(x, y + near, x, y + far, tickPaint)
-        canvas.drawLine(x - near, y, x - far, y, tickPaint)
-        canvas.drawLine(x + near, y, x + far, y, tickPaint)
+    /** The pointer's height in px: the Cursor size setting, within bounds that stay precise. */
+    private fun pointerSize(): Float =
+        (cursorRadiusDp() * POINTER_SCALE * density).coerceIn(MIN_POINTER_DP * density, MAX_POINTER_DP * density)
+
+    private fun drawPointer(canvas: Canvas, x: Float, y: Float, size: Float) {
+        when (cursor.shape) {
+            CursorShape.HAND -> drawHand(canvas, x, y, size)
+            CursorShape.TEXT -> drawCaret(canvas, x, y, size)
+            CursorShape.ARROW -> drawArrow(canvas, x, y, size)
+        }
     }
 
-    private fun drawCorners(canvas: Canvas, bounds: RectF) {
-        val l = CORNER_LEN_DP * density
-        val gap = 1.5f * density
-        val left = bounds.left - gap
-        val top = bounds.top - gap
-        val right = bounds.right + gap
-        val bottom = bounds.bottom + gap
-        canvas.drawLine(left, top, left + l, top, cornerPaint)
-        canvas.drawLine(left, top, left, top + l, cornerPaint)
-        canvas.drawLine(right, top, right - l, top, cornerPaint)
-        canvas.drawLine(right, top, right, top + l, cornerPaint)
-        canvas.drawLine(left, bottom, left + l, bottom, cornerPaint)
-        canvas.drawLine(left, bottom, left, bottom - l, cornerPaint)
-        canvas.drawLine(right, bottom, right - l, bottom, cornerPaint)
-        canvas.drawLine(right, bottom, right, bottom - l, cornerPaint)
+    /** A desktop arrow: white halo, accent body, crisp edge. The tip sits on the point. */
+    private fun drawArrow(canvas: Canvas, x: Float, y: Float, size: Float) {
+        shapeMatrix.setScale(size * ARROW_ASPECT, size)
+        shapeMatrix.postTranslate(x, y)
+        arrowUnit.transform(shapeMatrix, shapePath)
+        canvas.drawPath(shapePath, pointerHalo)
+        canvas.drawPath(shapePath, pointerFill)
+        canvas.drawPath(shapePath, pointerEdge)
+    }
+
+    /**
+     * A pointing hand, built from overlapping rounded shapes: each part is drawn once white
+     * and slightly grown, then accent at its own size, so the union carries a clean outline
+     * with no seams between the fingers.
+     */
+    private fun drawHand(canvas: Canvas, x: Float, y: Float, size: Float) {
+        val s = size * 0.95f
+        val pad = 0.8f * density
+        for (pass in 0..1) {
+            val grow = if (pass == 0) pad else 0f
+            val paint = if (pass == 0) pointerHaloFill else pointerFill
+            for (part in HAND_PARTS) {
+                val l = x + part[0] * s - grow
+                val t = y + part[1] * s - grow
+                val r = x + (part[0] + part[2]) * s + grow
+                val b = y + (part[1] + part[3]) * s + grow
+                canvas.drawRoundRect(l, t, r, b, part[4] * s + grow, part[4] * s + grow, paint)
+            }
+        }
+    }
+
+    /** An I-beam: what a desktop shows over selectable text. */
+    private fun drawCaret(canvas: Canvas, x: Float, y: Float, size: Float) {
+        val half = size * 0.45f
+        val arm = size * 0.28f
+        for (paint in caretPaints) {
+            canvas.drawLine(x, y - half, x, y + half, paint)
+            canvas.drawLine(x - arm, y - half, x + arm, y - half, paint)
+            canvas.drawLine(x - arm, y + half, x + arm, y + half, paint)
+        }
     }
 
     /** A press makes a ring ripple out of the pointer: on a TV it is the only click feedback. */
@@ -336,6 +434,15 @@ class CursorLayout @JvmOverloads constructor(
 
     companion object {
         const val LONG_PRESS_MS = 500L
+
+        /** The pointer is this close to the top edge when UP should summon the bar. */
+        private const val TOP_EDGE_PX = 1f
+
+        /** Where the pointer lands on the bar: the middle of the 44dp tab strip. */
+        private const val BAR_POINTER_DP = 36f
+
+        /** A bar that has never been laid out is still this tall (strip + capsule + margins). */
+        private const val BAR_FALLBACK_DP = 130f
         private const val BUSY_GAP_DP = 7f
         private const val BUSY_STROKE_DP = 2.5f
         private const val RIPPLE_DP = 16f

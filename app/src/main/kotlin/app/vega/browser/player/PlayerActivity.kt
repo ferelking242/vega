@@ -2,20 +2,14 @@ package app.vega.browser.player
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
-import android.text.style.TypefaceSpan
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.webkit.CookieManager
 import android.widget.ImageView
-import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -39,6 +33,7 @@ import androidx.media3.ui.TrackSelectionDialogBuilder
 import app.vega.browser.R
 import app.vega.browser.data.JsonSettingsStore
 import app.vega.browser.data.PlayerResize
+import app.vega.browser.data.SettingsJson
 import app.vega.browser.data.SettingsRepository
 import app.vega.browser.data.SubtitleScale
 import app.vega.browser.home.ActionDialog
@@ -114,11 +109,9 @@ class PlayerActivity : Activity() {
         // Replace the built-in control-bar gear's menu with ours, so video Quality sits
         // alongside Audio and Speed in the same gear. Re-applied whenever the controls
         // re-appear (the player can reset its own listeners).
-        // Subtitle on/off + track selection is NOT done via media3's CC button: with no player
+        // Subtitle on/off and track choice are NOT done via media3's CC button: with no player
         // text track, media3 keeps re-disabling/greying it (its updateAll() wins the ordering),
-        // so it's hidden (show_subtitle_button=false) and we use our own button inside the sync box.
-        val syncBox = findViewById<View>(R.id.subSyncBox)
-        val hasSubtitles = request.subtitles.isNotEmpty()
+        // so it stays hidden (show_subtitle_button=false) and both live in the gear's menu.
         val installControls = {
             playerView.findViewById<View?>(androidx.media3.ui.R.id.exo_settings)?.apply {
                 (this as? ImageView)?.setImageResource(R.drawable.broken_setting_2)
@@ -126,10 +119,7 @@ class PlayerActivity : Activity() {
             }
         }
         playerView.setControllerVisibilityListener(
-            PlayerView.ControllerVisibilityListener { visibility ->
-                installControls()
-                syncBox.visibility = if (hasSubtitles) visibility else View.GONE
-            }
+            PlayerView.ControllerVisibilityListener { installControls() }
         )
         playerView.post { installControls() }
         applyPlayerPreferences()
@@ -174,21 +164,13 @@ class PlayerActivity : Activity() {
         })
         exo.prepare()
         val subtitleView = playerView.findViewById<SubtitleView>(androidx.media3.ui.R.id.exo_subtitles)
-        val syncValue = findViewById<TextView>(R.id.subSyncValue)
-        showDelay(syncValue, 0L)
+        // The delay lives in the gear's menu, not in a capsule over the picture: a strip in the
+        // corner of the film was in the way of the film.
         val controller = SubtitleSyncController(exo, subtitleView, request.subtitles, request.headers) { off ->
             subtitleOffsetMs = off
-            showDelay(syncValue, off)
         }
-        // The value is also the reset: one press puts the delay back to zero.
-        syncValue.contentDescription = getString(R.string.sub_sync_reset)
-        syncValue.setOnClickListener { controller.adjust(-subtitleOffsetMs) }
         subtitleController = controller
-        findViewById<View>(R.id.subSyncSubs).setOnClickListener { showSubtitlePicker() }
-        findViewById<View>(R.id.subSyncMinus).setOnClickListener { controller.adjust(-STEP_MS) }
-        findViewById<View>(R.id.subSyncPlus).setOnClickListener { controller.adjust(STEP_MS) }
-        controller.start()
-        updateSubsButton()
+        controller.start(autoShow = settings.get().subtitlesEnabled)
         exo.playWhenReady = true
     }
 
@@ -257,7 +239,20 @@ class PlayerActivity : Activity() {
                     TrackSelectionDialogBuilder(this, getString(R.string.track_audio), p, C.TRACK_TYPE_AUDIO)
                         .build().show()
                 },
-                ActionDialog.Action(R.string.subtitles, R.drawable.broken_subtitle, subtitleSummary()) {
+                ActionDialog.Action(
+                    R.string.subtitles,
+                    R.drawable.broken_subtitle,
+                    getString(if (s.subtitlesEnabled) R.string.on else R.string.off)
+                ) {
+                    settings.update(settings.get().copy(subtitlesEnabled = !s.subtitlesEnabled))
+                    applySubtitles()
+                    showSettings(p)
+                },
+                ActionDialog.Action(
+                    R.string.track_subtitles,
+                    R.drawable.broken_text,
+                    subtitleSummary()
+                ) {
                     showSubtitlePicker()
                 },
                 ActionDialog.Action(R.string.speed, R.drawable.broken_speedometer, "${p.playbackParameters.speed}x") {
@@ -278,8 +273,13 @@ class PlayerActivity : Activity() {
                     applySubtitleStyle()
                     showSettings(p)
                 },
-                ActionDialog.Action(R.string.seek_step, R.drawable.broken_timer, getString(R.string.seek_step_value, s.seekStepSeconds)) {
-                    pickSeekStep()
+                *delayActions(p),
+                ActionDialog.Action(
+                    R.string.seek_step,
+                    R.drawable.broken_timer,
+                    getString(R.string.seek_step_value, s.seekStepSeconds)
+                ) {
+                    cycleSeekStep()
                 }
             )
         )
@@ -317,17 +317,25 @@ class PlayerActivity : Activity() {
             .show()
     }
 
-    private fun pickSeekStep() {
-        val options = listOf(5, 10, 30, 60)
-        val labels = options.map { getString(R.string.seek_step_value, it) }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle(R.string.seek_step)
-            .setSingleChoiceItems(labels, options.indexOf(settings.get().seekStepSeconds)) { dialog, which ->
-                settings.update(settings.get().copy(seekStepSeconds = options[which]))
-                applySeekStep()
-                dialog.dismiss()
-            }
-            .show()
+    /** One press each time, doubling: 30, then 60, then 120, then back to 30. */
+    private fun cycleSeekStep() {
+        val steps = SettingsJson.SEEK_STEPS
+        val current = settings.get().seekStepSeconds
+        val next = steps[(steps.indexOf(current).coerceAtLeast(0) + 1) % steps.size]
+        settings.update(settings.get().copy(seekStepSeconds = next))
+        applySeekStep()
+        player?.let { showSettings(it) }
+    }
+
+    /** The Subtitles switch: no cue is rendered and the sync box goes away when it is off. */
+    private fun applySubtitles() {
+        val c = subtitleController ?: return
+        val on = settings.get().subtitlesEnabled
+        if (on) {
+            if (c.selected() < 0 && c.trackLabels().isNotEmpty()) c.select(0)
+        } else {
+            c.select(-1)
+        }
     }
 
     private fun resizeLabel(mode: PlayerResize): String = getString(
@@ -395,8 +403,8 @@ class PlayerActivity : Activity() {
         val view = playerView ?: return
         val seconds = settings.get().seekStepSeconds
         val ms = seconds * 1000L
-        val backIcon = if (seconds == 5) R.drawable.broken_backward_5_seconds else R.drawable.broken_backward_10_seconds
-        val forwardIcon = if (seconds == 5) R.drawable.broken_forward_5_seconds else R.drawable.broken_forward_10_seconds
+        val backIcon = R.drawable.broken_backward_10_seconds
+        val forwardIcon = R.drawable.broken_forward_10_seconds
         view.findViewById<View?>(androidx.media3.ui.R.id.exo_rew)?.apply {
             (this as? ImageView)?.setImageResource(backIcon)
             contentDescription = getString(R.string.seek_back_by, seconds)
@@ -417,32 +425,35 @@ class PlayerActivity : Activity() {
             .setTitle(R.string.track_subtitles)
             .setSingleChoiceItems(labels, c.selected() + 1) { dialog, which ->
                 c.select(which - 1) // entry 0 = Off -> index -1
-                updateSubsButton()
+                // The picker is also the switch: choosing Off turns subtitles off, choosing a
+                // track turns them on, so the next stream starts the way this one ended.
+                settings.update(settings.get().copy(subtitlesEnabled = which > 0))
                 dialog.dismiss()
             }
             .show()
     }
 
-    // Our own subtitle button (in the sync box) — the CC badge is accent when a track is showing
-    // (on the white focus disc too), light when off and dark on the disc.
-    private fun updateSubsButton() {
-        val on = subtitleController?.isShowing() == true
-        findViewById<ImageView>(R.id.subSyncSubs).imageTintList =
-            if (on) ColorStateList.valueOf(getColor(R.color.accent)) else getColorStateList(R.color.bar_icon_tint)
-    }
-
-    /** "Subtitle delay +0.5s": the label in the box's text colour, the number white and medium. */
-    private fun showDelay(view: TextView, offsetMs: Long) {
-        val label = getString(R.string.sub_sync_label)
-        // A true minus sign: as wide as "+" in tabular figures, so the box doesn't shift.
-        val number = getString(R.string.sub_sync_value, offsetMs / 1000.0).replace('-', '\u2212')
-        view.text = SpannableStringBuilder(label).append(' ').append(
-            number,
-            ForegroundColorSpan(getColor(R.color.on_surface)),
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        ).apply {
-            setSpan(TypefaceSpan("sans-serif-medium"), length - number.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
+    /** Earlier, later, and the value itself as a reset; only when the stream has subtitles. */
+    private fun delayActions(p: ExoPlayer): Array<ActionDialog.Action> {
+        if (request.subtitles.isEmpty()) return emptyArray()
+        return arrayOf(
+            ActionDialog.Action(R.string.sub_sync_earlier, R.drawable.broken_arrow_left_2) {
+                subtitleController?.adjust(-STEP_MS)
+                showSettings(p)
+            },
+            ActionDialog.Action(R.string.sub_sync_later, R.drawable.broken_arrow_right_2) {
+                subtitleController?.adjust(STEP_MS)
+                showSettings(p)
+            },
+            ActionDialog.Action(
+                R.string.sub_sync_label,
+                R.drawable.broken_timer,
+                getString(R.string.sub_sync_value, subtitleOffsetMs / 1000.0)
+            ) {
+                subtitleController?.adjust(-subtitleOffsetMs)
+                showSettings(p)
+            }
+        )
     }
 
     private fun showSpeed(p: ExoPlayer) {

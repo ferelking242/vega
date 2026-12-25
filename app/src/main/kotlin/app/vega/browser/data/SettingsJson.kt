@@ -15,6 +15,7 @@ object SettingsJson {
             .put("cursorSpeed", settings.cursorSpeed.name)
             .put("blockPopups", settings.blockPopups)
             .put("blockAds", settings.blockAds)
+            .put("cosmeticAds", settings.cosmeticAds)
             .put("adsAllowedOn", JSONArray(settings.adsAllowedOn.sorted()))
             .put("matchFrameRate", settings.matchFrameRate)
             .put("matchResolution", settings.matchResolution)
@@ -30,6 +31,7 @@ object SettingsJson {
             .put("playerResize", settings.playerResize.name)
             .put("subtitleScale", settings.subtitleScale.name)
             .put("subtitleBackground", settings.subtitleBackground)
+            .put("subtitlesEnabled", settings.subtitlesEnabled)
             .put("seekStepSeconds", settings.seekStepSeconds)
             .put("seeded", settings.seeded)
             .put("navHintShown", settings.navHintShown)
@@ -45,6 +47,7 @@ object SettingsJson {
                 cursorSpeed = enumOrDefault(o.optString("cursorSpeed"), defaults.cursorSpeed),
                 blockPopups = o.optBoolean("blockPopups", defaults.blockPopups),
                 blockAds = o.optBoolean("blockAds", defaults.blockAds),
+                cosmeticAds = o.optBoolean("cosmeticAds", defaults.cosmeticAds),
                 adsAllowedOn = stringSet(o.optJSONArray("adsAllowedOn")) ?: defaults.adsAllowedOn,
                 matchFrameRate = o.optBoolean("matchFrameRate", defaults.matchFrameRate),
                 matchResolution = o.optBoolean("matchResolution", defaults.matchResolution),
@@ -60,6 +63,7 @@ object SettingsJson {
                 playerResize = enumOrDefault(o.optString("playerResize"), defaults.playerResize),
                 subtitleScale = enumOrDefault(o.optString("subtitleScale"), defaults.subtitleScale),
                 subtitleBackground = o.optBoolean("subtitleBackground", defaults.subtitleBackground),
+                subtitlesEnabled = o.optBoolean("subtitlesEnabled", defaults.subtitlesEnabled),
                 seekStepSeconds = seekStep(o.optInt("seekStepSeconds", defaults.seekStepSeconds)),
                 seeded = o.optBoolean("seeded", defaults.seeded),
                 navHintShown = o.optBoolean("navHintShown", defaults.navHintShown)
@@ -71,7 +75,10 @@ object SettingsJson {
 
     /** The shipped skip steps only: a hand-edited file must not produce a 0s button. */
     private fun seekStep(seconds: Int): Int =
-        if (seconds in listOf(5, 10, 30, 60)) seconds else Settings().seekStepSeconds
+        if (seconds in SEEK_STEPS) seconds else Settings().seekStepSeconds
+
+    /** What the player cycles through: one press each time, 30 then 60 then 120. */
+    val SEEK_STEPS = listOf(30, 60, 120)
 
     /** Entries whose value is not a boolean, or whose key is blank, are skipped. */
     private fun desktopMap(obj: JSONObject?): Map<String, Boolean> {

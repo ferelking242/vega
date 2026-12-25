@@ -30,24 +30,38 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Build TV APK (armeabi-v7a only)
         run: ./gradlew :app:assembleDebug -Pvega.tvArmv7 --console=plain
+      # One APK, one name. The download area used to carry a copy per commit next to the
+      # stable link, so unzipping the artifact gave two identical apps and the release page
+      # grew an asset on every push.
       - name: Name the artifact
         run: |
-          set -e
           SHA=$(git rev-parse --short HEAD)
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/vega-tv-armv7-$SHA.apk"
           cp app/build/outputs/apk/debug/app-debug.apk dist/vega-tv-armv7.apk
           echo "SHA=$SHA" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: vega-tv-armv7-${{ env.SHA }}
-          path: dist/*.apk
+          name: vega-tv-armv7
+          path: dist/vega-tv-armv7.apk
           if-no-files-found: error
+      # Assets from older runs (a per-commit copy, or the pre-rename mrowser names) would sit
+      # next to the stable link and look like a second app. Keep exactly one.
+      - name: Drop older TV assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${{ github.repository }}/releases/tags/tv-latest" \
+            --jq '.assets[] | "\(.id) \(.name)"' > /tmp/assets.txt || true
+          while read -r id name; do
+            if [ -n "$id" ] && [ "$name" != "vega-tv-armv7.apk" ]; then
+              gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id" || true
+            fi
+          done < /tmp/assets.txt
       - name: Publish the TV download
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           tag_name: tv-latest
-          name: TV build (armv7)
+          name: Vega TV (armv7)
           prerelease: true
           body: |
             Automatic Android TV build from `${{ github.sha }}`.
@@ -55,4 +69,6 @@ jobs:
             Vega for Android TV — 32-bit ARM (armeabi-v7a).
 
             Direct download: `vega-tv-armv7.apk`.
-          files: dist/*.apk
+
+            SHA: `${{ env.SHA }}`
+          files: dist/vega-tv-armv7.apk

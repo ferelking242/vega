@@ -10,7 +10,9 @@ import app.vega.browser.stream.StreamSniffer
 /** Turns a chip activation, or a Play on a downloaded video, into a launched PlayerActivity. */
 class HandoffController(
     private val context: Context,
-    private val sniffer: StreamSniffer
+    private val sniffer: StreamSniffer,
+    /** Run just before the player opens: the page must stop playing its own copy. */
+    private val onPlayStarted: () -> Unit = {}
 ) {
     fun play() {
         sniffer.bestRequest()?.let(::play)
@@ -18,6 +20,7 @@ class HandoffController(
     }
 
     fun play(request: PlaybackRequest) {
+        onPlayStarted()
         context.startActivity(
             Intent(context, PlayerActivity::class.java)
                 .putExtra(PlayerActivity.EXTRA_REQUEST, request.toJson())

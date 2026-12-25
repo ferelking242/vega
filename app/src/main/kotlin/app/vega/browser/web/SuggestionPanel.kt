@@ -46,13 +46,10 @@ class SuggestionPanel @JvmOverloads constructor(
         this.onPick = onPick
         if (onDismiss != null) this.onDismiss = onDismiss
         // Losing focus to anything but the field (a BACK that closes the bar, an overlay
-        // opening) takes the dropdown with it, so it can never float over a live page.
-        setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) return@setOnFocusChangeListener
-            postDelayed({
-                if (!hasFocus && field.hasFocus().not()) hide()
-            }, FOCUS_LOSS_MS)
-        }
+        // opening) takes the dropdown with it, so it can never float over a live page. The
+        // check is delayed and re-read: closing the soft keyboard moves focus for a frame or
+        // two, and the dropdown used to vanish under the finger that was about to press it.
+        setOnFocusChangeListener { _, _ -> hideIfAbandoned() }
     }
 
     fun show(items: List<String>) {
@@ -71,6 +68,15 @@ class SuggestionPanel @JvmOverloads constructor(
         if (visibility == View.GONE) return
         visibility = GONE
         removeAllViews()
+    }
+
+    /** Drops the dropdown only once neither the field nor the dropdown itself holds focus. */
+    fun hideIfAbandoned() {
+        if (!isShowing) return
+        postDelayed({
+            val f = field
+            if (!hasFocus() && (f == null || !f.hasFocus())) hide()
+        }, FOCUS_LOSS_MS)
     }
 
     fun focusFirst(): Boolean = firstRow()?.requestFocus() ?: false
@@ -135,7 +141,7 @@ class SuggestionPanel @JvmOverloads constructor(
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        const val FOCUS_LOSS_MS = 220L
+        const val FOCUS_LOSS_MS = 320L
         val MEDIUM: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
 }
@@ -187,7 +193,7 @@ class SuggestionController(
                 false
             }
         }
-        field.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) panel.hide() }
+        field.setOnFocusChangeListener { _, _ -> panel.hideIfAbandoned() }
     }
 
     /** Ends any pending request: the field is going away, or its text was replaced. */
@@ -210,7 +216,9 @@ class SuggestionController(
     }
 
     private fun deliver(suggestions: List<String>) {
-        if (!field.hasFocus() || suggestions.isEmpty()) {
+        // Still shown while the user is in the dropdown itself, which is where focus goes when
+        // the keyboard is dismissed: the answer must not be thrown away at that moment.
+        if (suggestions.isEmpty() || !(field.hasFocus() || panel.hasFocus())) {
             panel.hide()
             return
         }

@@ -1,13 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scrolls: the rows outgrow a 1080p TV at 320dpi (540dp tall). A focused row is scrolled
-     into view by the ScrollView itself, so the D-pad needs nothing extra. Rows sit in three
-     sections whose labels are not focusable; a toggle row shows a switch (switch_bg), a picker
-     row its value and a chevron. Each row is its setting's only focus and click target. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- A panel, not a screen: the settings open as a card over the page, on a dim scrim, so the
+     page stays visible around them and the browser never looks like it was replaced. The card
+     scrolls (the rows outgrow a 1080p TV at 320dpi) and a focused row is scrolled into view by
+     the ScrollView itself. Sections' labels are not focusable; a toggle row shows a switch
+     (switch_bg), a picker row its value and a chevron. Each row is its setting's only focus and
+     click target. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface"
-    android:fillViewport="true">
+    android:background="@color/scrim">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginStart="48dp"
+        android:layout_marginEnd="48dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/dialog_background"
+        android:clipToOutline="true"
+        android:elevation="18dp"
+        android:fillViewport="false"
+        android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -187,6 +202,20 @@
                 style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
+            android:id="@+id/settingsCosmeticRow"
+            style="@style/Widget.Vega.SettingsRow">
+            <ImageView
+                style="@style/Widget.Vega.SettingsIcon"
+                android:src="@drawable/broken_filter" />
+
+            <TextView
+                style="@style/Vega.SettingsLabel"
+                android:text="@string/hide_ad_banners_title" />
+
+            <View
+                style="@style/Widget.Vega.SettingsSwitch" />
+        </LinearLayout>
+        <LinearLayout
             android:id="@+id/settingsCursorRow"
             style="@style/Widget.Vega.SettingsRow">
             <ImageView
@@ -315,3 +344,4 @@
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
+</FrameLayout>

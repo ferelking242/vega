@@ -42,6 +42,7 @@ import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import app.vega.browser.adblock.AdBlocker
+import app.vega.browser.adblock.CosmeticFilter
 import app.vega.browser.data.BrowserTab
 import app.vega.browser.data.DefaultFavorites
 import app.vega.browser.data.DocumentPicker
@@ -92,6 +93,7 @@ import app.vega.browser.web.ExternalIntentLauncher
 import app.vega.browser.web.HoverPreview
 import app.vega.browser.web.IncomingUrl
 import app.vega.browser.web.MainFrameUrl
+import app.vega.browser.web.PageMedia
 import app.vega.browser.web.PageError
 import app.vega.browser.web.PageErrorKind
 import app.vega.browser.web.PageErrorView
@@ -260,6 +262,7 @@ class MainActivity : Activity() {
         override fun onCommitVisible(url: String) {
             applyLoad(PageLoadEvent.Committed)
             applyZoomFor(url)
+            hideAdBoxes()
         }
 
         override fun onMainFrameError(url: String, code: Int, description: String?) {
@@ -386,7 +389,7 @@ class MainActivity : Activity() {
             onCleared = { playChip.visibility = View.GONE },
             schedule = { delayMs, task -> uiHandler.postDelayed(task, delayMs) }
         )
-        handoff = HandoffController(this, sniffer)
+        handoff = HandoffController(this, sniffer) { pausePageMedia() }
 
         externalLinks = ExternalIntentLauncher(
             context = this,
@@ -513,6 +516,8 @@ class MainActivity : Activity() {
         layout.webView = webView
         layout.cursor = cursor
         layout.chrome = chrome
+        // The pointer may walk onto the bar: its pills and crosses are native views.
+        layout.bar = bar
         layout.playChip = playChip
         layout.onChipClick = { handoff.play() }
         layout.downloadChip = downloadChip
@@ -1079,6 +1084,26 @@ class MainActivity : Activity() {
         hideAllOverlays()
         homeView.show()
         refreshDownloadChip()
+    }
+
+    /**
+     * The TV player is another Activity over the page: whatever the page was playing must stop
+     * first. Once for the handoff itself, once shortly after for a player the site starts on
+     * its own in the same breath (the usual "click plays inline, then we take over").
+     */
+    /**
+     * Hides the ad boxes the page drew itself. Request blocking cannot reach those: they are
+     * markup the page already owns, so the style tag is the only way to give the space back.
+     */
+    private fun hideAdBoxes() {
+        val s = settings.get()
+        if (!s.blockAds || !s.cosmeticAds) return
+        webView.evaluateJavascript(CosmeticFilter.script, null)
+    }
+
+    private fun pausePageMedia() {
+        webView.evaluateJavascript(PageMedia.PAUSE, null)
+        uiHandler.postDelayed({ webView.evaluateJavascript(PageMedia.PAUSE, null) }, MEDIA_PAUSE_FOLLOWUP_MS)
     }
 
     private fun showSettings() {
@@ -1744,10 +1769,13 @@ class MainActivity : Activity() {
         private const val CHIP_DONE_MS = 5_000L
         private const val LINE_FADE_MS = 200L
         private const val EMPTY_PAGE_CHECK_MS = 1_000L
+
+        /** Second pause of the page's media, for a player the site starts right after the press. */
+        private const val MEDIA_PAUSE_FOLLOWUP_MS = 700L
         private const val MAX_ERROR_FOCUS_RESEATS = 3
         private const val REQ_STORAGE = 101
         private const val REQ_IMPORT_FAVORITES = 102
-        private const val OBTAINIUM_ADD_URL = "obtainium://add/https://github.com/ferelking242/mrowser"
+        private const val OBTAINIUM_ADD_URL = "obtainium://add/https://github.com/ferelking242/vega"
         private const val OBTAINIUM_URL = "https://github.com/ImranR98/Obtainium"
 
         /**

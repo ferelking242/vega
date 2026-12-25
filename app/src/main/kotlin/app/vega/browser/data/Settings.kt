@@ -15,6 +15,8 @@ data class Settings(
     /** Answer requests to listed ad hosts with an empty stand-in, and refuse in-page
      *  navigations to them. Sub-resources only; see AdBlockPolicy for what is never blocked. */
     val blockAds: Boolean = true,
+    /** Hide the ad boxes a page renders itself (`.adsbygoogle`, `[id^="div-gpt-ad"]`). */
+    val cosmeticAds: Boolean = true,
     /** Registrable domains (`site.example`) on which the user has allowed ads. */
     val adsAllowedOn: Set<String> = emptySet(),
     /** Switch the display's refresh rate to the video's frame rate (or a multiple) while
@@ -48,8 +50,10 @@ data class Settings(
     val subtitleScale: SubtitleScale = SubtitleScale.NORMAL,
     /** Draw a translucent plate behind subtitles, the way TV apps do. */
     val subtitleBackground: Boolean = true,
+    /** Show subtitles at all. Off keeps the sync box away and renders no cue. */
+    val subtitlesEnabled: Boolean = true,
     /** What the player's rewind/forward buttons skip, in seconds. */
-    val seekStepSeconds: Int = 10,
+    val seekStepSeconds: Int = 30,
     /** Internal bookkeeping, not a user preference: hold-BACK hint shown once. */
     val navHintShown: Boolean = false
 )

@@ -13,9 +13,10 @@ import android.webkit.WebView
  * translates OK / edge proximity into MotionEvents dispatched to the WebView.
  * Pure geometry lives in CursorGeometry, element lookup in CursorTargets.
  *
- * When the pointer stops, a page script reports the interactive box under it. A small
- * one is highlighted and the pointer is pulled onto its centre, so a 20px icon can be
- * hit from the sofa; OK then lands on the box's centre instead of on the pixel.
+ * When the pointer stops, a page script reports the interactive box under it and the shape
+ * it asks for: a hand over a link or a button, a caret over text, an arrow elsewhere. A small
+ * box is outlined and the pointer is pulled onto its centre, so a 20px icon can be hit from
+ * the sofa; OK then lands on the box's centre instead of on the pixel.
  */
 class CursorController(
     private val webView: WebView,
@@ -35,6 +36,10 @@ class CursorController(
 
     /** The interactive box under the pointer, drawn as a highlight; null when there is none. */
     var target: TargetRect? = null
+        private set
+
+    /** The shape a desktop would show here: an arrow, a hand over a link, a caret over text. */
+    var shape: CursorShape = CursorShape.ARROW
         private set
 
     private val handler = Handler(Looper.getMainLooper())
@@ -94,6 +99,16 @@ class CursorController(
         scheduleDetection()
     }
 
+    /** Puts the pointer somewhere at once (the bar appearing under it), with no animation. */
+    fun placeAt(px: Float, py: Float) {
+        x = px.coerceIn(0f, webView.width.toFloat())
+        y = py.coerceIn(0f, webView.height.toFloat())
+        clearTarget()
+        snappedKey = null
+        invalidate()
+        scheduleDetection()
+    }
+
     fun startMove(dx: Int, dy: Int) {
         if (dirX == dx && dirY == dy) return
         snapAnimator?.cancel()
@@ -134,8 +149,9 @@ class CursorController(
 
     /** Whatever was found no longer describes the page (a load, an overlay, the bar). */
     fun clearTarget() {
-        if (target == null) return
+        if (target == null && shape == CursorShape.ARROW) return
         target = null
+        shape = CursorShape.ARROW
         invalidate()
     }
 
@@ -168,15 +184,24 @@ class CursorController(
         hover()
         webView.evaluateJavascript(script) { result ->
             val rect = CursorTargets.parse(result, width, height)
-            if (rect?.key == target?.key) return@evaluateJavascript
-            target = rect
+            // The shape follows whatever is under the pointer, however big it is; the frame
+            // only ever rings something small enough to look like a control.
+            val nextShape = rect?.shape ?: CursorShape.ARROW
+            val shapeChanged = nextShape != shape
+            if (shapeChanged) shape = nextShape
+            val shown = rect?.takeIf { CursorTargets.highlightable(it, width, height) }
+            if (shown?.key == target?.key) {
+                if (shapeChanged) invalidate()
+                return@evaluateJavascript
+            }
+            target = shown
             invalidate()
-            if (rect != null && snapEnabled() && CursorTargets.shouldSnap(
-                    rect, x, y, SNAP_MAX_PX_DP * density, SNAP_RADIUS_DP * density, snappedKey
+            if (shown != null && snapEnabled() && CursorTargets.shouldSnap(
+                    shown, x, y, SNAP_MAX_PX_DP * density, SNAP_RADIUS_DP * density, snappedKey
                 )
             ) {
-                snappedKey = rect.key
-                animateTo(rect.centerX, rect.centerY)
+                snappedKey = shown.key
+                animateTo(shown.centerX, shown.centerY)
             }
         }
     }

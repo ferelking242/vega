@@ -59,31 +59,42 @@ class TabStrip @JvmOverloads constructor(
             ellipsize = android.text.TextUtils.TruncateAt.END
             if (active) setTypeface(typeface, Typeface.BOLD)
         }
+        // The cross is the pill's own size class: a 26dp target next to the label, tinted like
+        // the text so it reads as part of the pill, and a focus stop of its own so the D-pad
+        // can reach it without leaving the strip.
         val close = ImageButton(context).apply {
+            id = View.generateViewId()
             setImageResource(R.drawable.broken_close_square)
-            background = null
-            setColorFilter(context.getColor(R.color.text_dim))
+            background = context.getDrawable(R.drawable.bar_icon_bg)
+            setColorFilter(context.getColor(if (active) R.color.on_surface else R.color.text_dim))
             contentDescription = context.getString(R.string.tab_close)
-            setPadding(dp(5), dp(5), dp(5), dp(5))
+            setPadding(dp(6), dp(6), dp(6), dp(6))
             isFocusable = true
             setOnClickListener { onClose(index) }
         }
-        return LinearLayout(context).apply {
+        val pill = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), 0, dp(4), 0)
+            setPadding(dp(14), 0, dp(6), 0)
             setBackgroundResource(if (active) R.drawable.tab_pill_active else R.drawable.tab_pill_bg)
             isFocusable = true
             isClickable = true
+            isLongClickable = true
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, dp(36)
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(38)
             ).apply { marginEnd = dp(6) }
             setOnClickListener { onSelect(index) }
+            // Holding OK on a pill closes it, the way a long press closes a tab on a phone;
+            // the cross stays for a single press and for the pointer.
+            setOnLongClickListener { onClose(index); true }
             addView(text, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ))
-            addView(close, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginStart = dp(6) })
+            addView(close, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginStart = dp(8) })
         }
+        pill.nextFocusRightId = close.id
+        close.nextFocusLeftId = pill.id
+        return pill
     }
 
     private fun newTabButton(): View = ImageButton(context).apply {

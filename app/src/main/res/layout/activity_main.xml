@@ -60,22 +60,6 @@
                 android:orientation="horizontal"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp">
-                android:id="@+id/chromeBar"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_gravity="top"
-                android:layout_marginTop="16dp"
-                android:layout_marginStart="32dp"
-                android:layout_marginEnd="32dp"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:clipToPadding="false"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bar_background"
-                android:elevation="10dp"
-                android:visibility="gone">
-
                 <ImageButton
                     android:id="@+id/backButton"
                     style="@style/Widget.Vega.BarIcon"

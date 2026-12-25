@@ -23,9 +23,26 @@ class ChromeController(
     private val handler = Handler(Looper.getMainLooper())
     private val hideAfterPeek = Runnable { onPageInteracted() }
 
+    /** False for a reveal the pointer asked for: then the bar must not take the keyboard. */
+    private var focusFieldOnReveal = true
+
     val isVisible: Boolean get() = state == ChromeVisibility.State.VISIBLE
 
-    fun requestReveal(atTop: Boolean) = dispatch(ChromeVisibility.Event.RevealRequested(atTop))
+    fun requestReveal(atTop: Boolean) {
+        focusFieldOnReveal = true
+        dispatch(ChromeVisibility.Event.RevealRequested(atTop))
+    }
+
+    /**
+     * The pointer was pushed against the top edge: show the bar for it to walk on, without
+     * focusing the URL field. Focus would hand the D-pad to focus search and the pointer
+     * would freeze where it is, which is the opposite of what was asked.
+     */
+    fun revealForPointer() {
+        if (isVisible) return
+        focusFieldOnReveal = false
+        dispatch(ChromeVisibility.Event.RevealRequested(true))
+    }
 
     fun onInteracted() {
         handler.removeCallbacks(hideAfterPeek)
@@ -80,7 +97,7 @@ class ChromeController(
         bar.translationY = -offscreenOffset()
         bar.alpha = 0f
         bar.animate().translationY(0f).alpha(1f).setDuration(180).start()
-        urlInput.requestFocus()
+        if (focusFieldOnReveal) urlInput.requestFocus()
     }
 
     private fun animateOut() {

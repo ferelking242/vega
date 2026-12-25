@@ -39,9 +39,12 @@ class SubtitleSyncController(
         }
     }
 
-    /** Auto-select the first track (today's "auto-show first") and begin rendering. */
-    fun start() {
-        if (tracks.isNotEmpty()) select(0)
+    /**
+     * Begin rendering. [autoShow] selects the first track, the default; with subtitles turned
+     * off in the player's settings it starts with no track selected instead.
+     */
+    fun start(autoShow: Boolean = true) {
+        if (autoShow && tracks.isNotEmpty()) select(0)
         handler.removeCallbacks(ticker)
         handler.post(ticker)
         onOffsetChanged(offsetMs)

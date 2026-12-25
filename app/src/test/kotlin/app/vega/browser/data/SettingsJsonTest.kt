@@ -117,7 +117,7 @@ class SettingsJsonTest {
     }
 
     @Test fun `a hand-edited seek step outside the shipped ones falls back`() =
-        assertEquals(10, SettingsJson.fromJson("""{"seekStepSeconds":0}""").seekStepSeconds)
+        assertEquals(30, SettingsJson.fromJson("""{"seekStepSeconds":0}""").seekStepSeconds)
 
     @Test fun `page settings round-trip`() {
         val s = Settings(desktopByDefault = true, desktopOverride = mapOf("a.example" to false), zoomBySite = mapOf("b.example" to 125))

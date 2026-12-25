@@ -82,6 +82,7 @@
     <string name="block_popups_title">Block pop-ups</string>
     <string name="no_app_for_link">No app on this device can open that link</string>
     <string name="block_ads_title">Block ads</string>
+    <string name="hide_ad_banners_title">Hide ad banners</string>
     <string name="ad_block_lists_title">Ad block lists</string>
     <string name="export_favorites_title">Export favorites</string>
     <string name="import_favorites_title">Import favorites</string>

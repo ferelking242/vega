@@ -30,6 +30,7 @@ class SettingsView @JvmOverloads constructor(
     private val desktopRow: View
     private val popupRow: View
     private val adsRow: View
+    private val cosmeticRow: View
     private val searchRow: View
     private val suggestionsRow: View
     private val restoreTabsRow: View
@@ -66,6 +67,7 @@ class SettingsView @JvmOverloads constructor(
         desktopRow = findViewById(R.id.settingsDesktopRow)
         popupRow = findViewById(R.id.settingsPopupRow)
         adsRow = findViewById(R.id.settingsAdsRow)
+        cosmeticRow = findViewById(R.id.settingsCosmeticRow)
         searchRow = findViewById(R.id.settingsSearchRow)
         suggestionsRow = findViewById(R.id.settingsSuggestionsRow)
         restoreTabsRow = findViewById(R.id.settingsRestoreTabsRow)
@@ -89,6 +91,7 @@ class SettingsView @JvmOverloads constructor(
         desktopRow.setOnClickListener { toggleDesktopByDefault() }
         popupRow.setOnClickListener { toggleBlockPopups() }
         adsRow.setOnClickListener { toggleBlockAds() }
+        cosmeticRow.setOnClickListener { toggleCosmeticAds() }
         searchRow.setOnClickListener { pickSearchEngine() }
         suggestionsRow.setOnClickListener { toggleSuggestions() }
         restoreTabsRow.setOnClickListener { toggleRestoreTabs() }
@@ -152,6 +155,7 @@ class SettingsView @JvmOverloads constructor(
         showToggle(desktopRow, R.string.desktop_by_default_title, s.desktopByDefault)
         showToggle(popupRow, R.string.block_popups_title, s.blockPopups)
         showToggle(adsRow, R.string.block_ads_title, s.blockAds)
+        showToggle(cosmeticRow, R.string.hide_ad_banners_title, s.cosmeticAds)
         showToggle(suggestionsRow, R.string.search_suggestions_title, s.suggestionsEnabled)
         showToggle(restoreTabsRow, R.string.restore_tabs_title, s.restoreTabs)
         showToggle(autofillRow, R.string.autofill_title, s.autofillEnabled)
@@ -214,6 +218,12 @@ class SettingsView @JvmOverloads constructor(
     private fun toggleBlockAds() {
         val s = current()
         repository?.update(s.copy(blockAds = !s.blockAds))
+        render()
+    }
+
+    private fun toggleCosmeticAds() {
+        val s = current()
+        repository?.update(s.copy(cosmeticAds = !s.cosmeticAds))
         render()
     }
 

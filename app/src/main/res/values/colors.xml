@@ -39,6 +39,8 @@
     <color name="badge">#FF2E2A2A</color>
 
     <color name="dialog_card">#F81C1A1A</color>
+    <!-- Behind a panel that opens over the page: the page stays visible, dimmed. -->
+    <color name="scrim">#B3000000</color>
 
     <!-- Screens. -->
     <color name="card_title">#FFCFC9C8</color>

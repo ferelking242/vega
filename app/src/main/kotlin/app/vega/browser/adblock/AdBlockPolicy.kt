@@ -15,8 +15,10 @@ import app.vega.browser.web.UrlHost
  *    [NavigationPolicy] instead)
  * 4. anything the sniffer cares about (manifest, segment, subtitle) → allow, so the list can
  *    never cost the user the stream
- * 5. first-party (same registrable domain as the page) → allow
- * 6. host on the list → block
+ * 5. an ad-shaped path ([AdPathRules]) → block, even first-party: a site's own
+ *    `/ads/prebid.js` is the ad request a host list can never see
+ * 6. first-party (same registrable domain as the page) → allow
+ * 7. host on the list → block
  *
  * Accepted trade-off: check 4 is extension-based and runs before the host lookup, so a listed
  * host can dodge the blocker entirely by serving its payload at a `.m3u8`/`.ts`/`.vtt`/`.mp4` path.
@@ -41,6 +43,7 @@ object AdBlockPolicy {
     ): Decision {
         if (!enabled || allowlisted || isMainFrame) return Decision.ALLOW
         if (MediaUrlClassifier.classify(requestUrl) in PROTECTED_MEDIA) return Decision.ALLOW
+        if (AdPathRules.blocked(requestUrl)) return Decision.BLOCK
         val host = UrlHost.of(requestUrl) ?: return Decision.ALLOW
         if (pageHost != null && RegistrableDomain.of(host) == RegistrableDomain.of(pageHost)) {
             return Decision.ALLOW

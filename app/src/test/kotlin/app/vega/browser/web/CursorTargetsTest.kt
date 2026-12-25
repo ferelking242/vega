@@ -55,6 +55,24 @@ class CursorTargetsTest {
         assertFalse(CursorTargets.shouldSnap(small, 120f, 115f, 200f, 50f, "BUTTON:a"))
     }
 
+    @Test fun `the pointer wears the shape the page asks for`() {
+        assertEquals(CursorShape.HAND, CursorTargets.shapeOf("pointer"))
+        assertEquals(CursorShape.HAND, CursorTargets.shapeOf("grab"))
+        assertEquals(CursorShape.TEXT, CursorTargets.shapeOf("text"))
+        assertEquals(CursorShape.ARROW, CursorTargets.shapeOf("default"))
+        assertEquals(CursorShape.ARROW, CursorTargets.shapeOf(null))
+    }
+
+    @Test fun `a hero-sized link keeps the shape and gets no frame`() {
+        val hero = TargetRect(0f, 0f, 1600f, 700f, "A:hero", CursorShape.HAND)
+        assertFalse(CursorTargets.highlightable(hero, 1920, 1080))
+        val icon = TargetRect(100f, 100f, 140f, 140f, "BUTTON:icon", CursorShape.HAND)
+        assertTrue(CursorTargets.highlightable(icon, 1920, 1080))
+        // One long, thin link (a menu entry) is still a control.
+        val line = TargetRect(100f, 100f, 700f, 140f, "A:line", CursorShape.HAND)
+        assertTrue(CursorTargets.highlightable(line, 1920, 1080))
+    }
+
     @Test fun `a big box is never snapped to`() {
         val wide = TargetRect(0f, 0f, 800f, 60f, "A:wide")
         assertFalse(CursorTargets.shouldSnap(wide, 400f, 30f, 200f, 50f, null))
