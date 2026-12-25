@@ -219,7 +219,7 @@ class CursorLayout @JvmOverloads constructor(
         if (bar.visibility != View.VISIBLE) return false
         if (bar.findFocus() is android.widget.EditText) return false
         val barWidth = if (bar.width > 0) bar.width else width
-        val barHeight = if (bar.height > 0) bar.height else BAR_FALLBACK_DP * density
+        val barHeight = if (bar.height > 0) bar.height else (BAR_FALLBACK_DP * density).toInt()
         return cursor.x >= bar.left && cursor.x <= bar.left + barWidth &&
             cursor.y >= bar.top && cursor.y <= bar.top + barHeight
     }
