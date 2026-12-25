@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@color/surface">
 
-    <net.mrowser.web.CursorLayout
+    <app.vega.browser.web.CursorLayout
         android:id="@+id/cursorLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -47,7 +47,7 @@
 
             <ImageButton
                 android:id="@+id/backButton"
-                style="@style/Widget.Mrowser.BarIcon"
+                style="@style/Widget.Vega.BarIcon"
                 android:layout_marginStart="0dp"
                 android:nextFocusLeft="@id/backButton"
                 android:nextFocusUp="@id/backButton"
@@ -57,7 +57,7 @@
 
             <ImageButton
                 android:id="@+id/reloadButton"
-                style="@style/Widget.Mrowser.BarIcon"
+                style="@style/Widget.Vega.BarIcon"
                 android:nextFocusUp="@id/reloadButton"
                 android:nextFocusDown="@id/reloadButton"
                 android:src="@drawable/broken_refresh"
@@ -65,13 +65,13 @@
 
             <ImageButton
                 android:id="@+id/homeButton"
-                style="@style/Widget.Mrowser.BarIcon"
+                style="@style/Widget.Vega.BarIcon"
                 android:nextFocusUp="@id/homeButton"
                 android:nextFocusDown="@id/homeButton"
                 android:src="@drawable/broken_home"
                 android:contentDescription="@string/home" />
 
-            <View style="@style/Widget.Mrowser.BarSeparator" />
+            <View style="@style/Widget.Vega.BarSeparator" />
 
             <EditText
                 android:id="@+id/urlInput"
@@ -96,11 +96,11 @@
                 android:textColor="@color/on_surface"
                 android:textColorHint="@color/hint" />
 
-            <View style="@style/Widget.Mrowser.BarSeparator" />
+            <View style="@style/Widget.Vega.BarSeparator" />
 
             <ImageButton
                 android:id="@+id/favoriteButton"
-                style="@style/Widget.Mrowser.BarIcon"
+                style="@style/Widget.Vega.BarIcon"
                 android:nextFocusUp="@id/favoriteButton"
                 android:nextFocusDown="@id/favoriteButton"
                 android:src="@drawable/broken_star"
@@ -153,16 +153,16 @@
 
             <ImageButton
                 android:id="@+id/historyButton"
-                style="@style/Widget.Mrowser.BarIcon"
+                style="@style/Widget.Vega.BarIcon"
                 android:nextFocusUp="@id/historyButton"
                 android:nextFocusDown="@id/historyButton"
                 android:src="@drawable/broken_clock"
                 android:contentDescription="@string/history" />
 
             <!-- Draws a thin progress ring around its icon while anything downloads. -->
-            <net.mrowser.download.DownloadsButton
+            <app.vega.browser.download.DownloadsButton
                 android:id="@+id/downloadsButton"
-                style="@style/Widget.Mrowser.BarIcon"
+                style="@style/Widget.Vega.BarIcon"
                 android:nextFocusUp="@id/downloadsButton"
                 android:nextFocusDown="@id/downloadsButton"
                 android:src="@drawable/broken_document_download"
@@ -171,7 +171,7 @@
             <!-- The page menu (Desktop site, Zoom): the bar's last control, so its RIGHT pins. -->
             <ImageButton
                 android:id="@+id/moreButton"
-                style="@style/Widget.Mrowser.BarIcon"
+                style="@style/Widget.Vega.BarIcon"
                 android:nextFocusRight="@id/moreButton"
                 android:nextFocusUp="@id/moreButton"
                 android:nextFocusDown="@id/moreButton"
@@ -182,7 +182,7 @@
         <!-- The search-suggestion dropdown. Its width and offset are set from the address
              field's own bounds (MainActivity.placeSuggestions), since the bar's leading
              cluster is a runtime fact. Inside CursorLayout so the bar's focus search reaches it. -->
-        <net.mrowser.web.SuggestionPanel
+        <app.vega.browser.web.SuggestionPanel
             android:id="@+id/urlSuggestions"
             android:layout_width="320dp"
             android:layout_height="wrap_content"
@@ -256,34 +256,34 @@
                 android:textSize="17sp"
                 android:visibility="gone" />
         </LinearLayout>
-    </net.mrowser.web.CursorLayout>
+    </app.vega.browser.web.CursorLayout>
 
     <!-- Why a page didn't load. Outside CursorLayout, whose dispatchKeyEvent would take the
          D-pad; over the page and under the overlays (it ranks below them in OverlayFocus). -->
-    <net.mrowser.web.PageErrorView
+    <app.vega.browser.web.PageErrorView
         android:id="@+id/pageErrorView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <net.mrowser.home.HomeView
+    <app.vega.browser.home.HomeView
         android:id="@+id/homeView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <net.mrowser.home.HistoryView
+    <app.vega.browser.home.HistoryView
         android:id="@+id/historyView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <net.mrowser.download.DownloadsView
+    <app.vega.browser.download.DownloadsView
         android:id="@+id/downloadsView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <net.mrowser.home.SettingsView
+    <app.vega.browser.home.SettingsView
         android:id="@+id/settingsView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

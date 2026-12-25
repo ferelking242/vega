@@ -1,6 +1,6 @@
 <resources>
     <!-- Capsule address bar: a 44dp round icon button, white disc + dark glyph when focused. -->
-    <style name="Widget.Mrowser.BarIcon" parent="">
+    <style name="Widget.Vega.BarIcon" parent="">
         <item name="android:layout_width">44dp</item>
         <item name="android:layout_height">44dp</item>
         <item name="android:layout_marginStart">4dp</item>
@@ -14,7 +14,7 @@
 
     <!-- A home-screen quick action: a 48dp round button, the control fill at rest and white
          on focus, with the icon following bar_icon_tint. -->
-    <style name="Widget.Mrowser.HomeAction" parent="">
+    <style name="Widget.Vega.HomeAction" parent="">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:layout_marginStart">10dp</item>
@@ -27,7 +27,7 @@
     </style>
 
     <!-- 1×24dp rule between the bar's groups; its margins add to the 4dp item gap. -->
-    <style name="Widget.Mrowser.BarSeparator" parent="">
+    <style name="Widget.Vega.BarSeparator" parent="">
         <item name="android:layout_width">1dp</item>
         <item name="android:layout_height">24dp</item>
         <item name="android:layout_marginStart">10dp</item>
@@ -37,7 +37,7 @@
 
     <!-- A pill button (home's History, history's Clear all): the control fill, white with dark
          text and a 1.06 scale when focused. Sentence case, line icon at the start. -->
-    <style name="Widget.Mrowser.Pill" parent="@android:style/Widget.Material.Button.Borderless">
+    <style name="Widget.Vega.Pill" parent="@android:style/Widget.Material.Button.Borderless">
         <item name="android:background">@drawable/pill_bg</item>
         <item name="android:textColor">@color/pill_content</item>
         <item name="android:drawableTint">@color/pill_content</item>
@@ -56,14 +56,14 @@
     </style>
 
     <!-- A destructive pill: red text at rest, an accent fill with white text when focused. -->
-    <style name="Widget.Mrowser.Pill.Danger">
+    <style name="Widget.Vega.Pill.Danger">
         <item name="android:background">@drawable/pill_danger_bg</item>
         <item name="android:textColor">@color/pill_danger_content</item>
         <item name="android:drawableTint">@color/pill_danger_content</item>
     </style>
 
     <!-- A settings section label: small, spaced capitals, not focusable. -->
-    <style name="Mrowser.SettingsSection" parent="">
+    <style name="Vega.SettingsSection" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">4dp</item>
@@ -77,7 +77,7 @@
     </style>
 
     <!-- A settings row: the one focus and click target for its setting. -->
-    <style name="Widget.Mrowser.SettingsRow" parent="">
+    <style name="Widget.Vega.SettingsRow" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">54dp</item>
         <item name="android:layout_marginBottom">6dp</item>
@@ -90,7 +90,7 @@
         <item name="android:clickable">true</item>
     </style>
 
-    <style name="Widget.Mrowser.SettingsIcon" parent="">
+    <style name="Widget.Vega.SettingsIcon" parent="">
         <item name="android:layout_width">22dp</item>
         <item name="android:layout_height">22dp</item>
         <item name="android:layout_marginEnd">16dp</item>
@@ -100,7 +100,7 @@
         <item name="android:importantForAccessibility">no</item>
     </style>
 
-    <style name="Mrowser.SettingsLabel" parent="">
+    <style name="Vega.SettingsLabel" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -110,7 +110,7 @@
     </style>
 
     <!-- A picker row's value: grey text with a chevron after it. -->
-    <style name="Mrowser.SettingsValue" parent="">
+    <style name="Vega.SettingsValue" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">15sp</item>
@@ -124,7 +124,7 @@
 
     <!-- A toggle row's switch: a plain View that copies its row's state; SettingsView activates
          the row for "on" (see switch_bg). -->
-    <style name="Widget.Mrowser.SettingsSwitch" parent="">
+    <style name="Widget.Vega.SettingsSwitch" parent="">
         <item name="android:layout_width">40dp</item>
         <item name="android:layout_height">24dp</item>
         <item name="android:background">@drawable/switch_bg</item>

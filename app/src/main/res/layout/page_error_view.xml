@@ -67,7 +67,7 @@
 
             <Button
                 android:id="@+id/pageErrorRetry"
-                style="@style/Widget.Mrowser.Pill"
+                style="@style/Widget.Vega.Pill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="20dp"
@@ -78,7 +78,7 @@
 
             <Button
                 android:id="@+id/pageErrorBack"
-                style="@style/Widget.Mrowser.Pill"
+                style="@style/Widget.Vega.Pill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -89,7 +89,7 @@
 
             <Button
                 android:id="@+id/pageErrorHome"
-                style="@style/Widget.Mrowser.Pill"
+                style="@style/Widget.Vega.Pill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"

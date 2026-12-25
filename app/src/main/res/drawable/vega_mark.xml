@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="34dp"
+    android:height="34dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The header mark: Vega's V and sparkle without the black plate, for the home bar. -->
+    <path android:fillColor="#E50914" android:pathData="M16,26 H42 L54,55 L66,26 H92 L62,92 H46 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M88,8 L89.8,12.8 L94.5,14.6 L89.8,16.4 L88,21 L86.2,16.4 L81.5,14.6 L86.2,12.8 Z" />
+</vector>

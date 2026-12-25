@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.Mrowser" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.Vega" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/surface</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:colorControlActivated">@color/accent</item>
@@ -7,7 +7,7 @@
         <item name="android:textColorHint">@color/hint</item>
         <!-- Every AlertDialog in the app, PlayerActivity's and media3's track pickers included,
              resolves its theme from here. -->
-        <item name="android:alertDialogTheme">@style/Theme.Mrowser.Dialog</item>
+        <item name="android:alertDialogTheme">@style/Theme.Vega.Dialog</item>
     </style>
 
     <!--
@@ -15,7 +15,7 @@
         under the D-pad, rounded list rows, and an accent dot for the checked choice. Only public
         theme attributes are used, so the framework keeps its own dialog layout.
     -->
-    <style name="Theme.Mrowser.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+    <style name="Theme.Vega.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog_background</item>
         <!-- A 420dp card + the background's 10dp side inset each side = config_prefDialogWidth
              on a large screen, the width a list or long-message dialog's window takes anyway,
@@ -28,16 +28,16 @@
         <item name="android:colorControlActivated">@color/accent</item>
         <item name="android:colorControlNormal">@color/hint</item>
 
-        <item name="android:windowTitleStyle">@style/Mrowser.DialogTitle</item>
+        <item name="android:windowTitleStyle">@style/Vega.DialogTitle</item>
         <!-- The message TextView's style is the private TextAppearance.Material.Subhead, whose
              colour is ?textColorPrimary — the only public lever on the message. -->
         <item name="android:textColorPrimary">@color/text_secondary</item>
         <item name="android:textColorHint">@color/hint</item>
 
-        <item name="android:buttonBarStyle">@style/Widget.Mrowser.DialogButtonBar</item>
-        <item name="android:buttonBarButtonStyle">@style/Widget.Mrowser.DialogButton</item>
+        <item name="android:buttonBarStyle">@style/Widget.Vega.DialogButtonBar</item>
+        <item name="android:buttonBarButtonStyle">@style/Widget.Vega.DialogButton</item>
 
-        <item name="android:listViewStyle">@style/Widget.Mrowser.DialogList</item>
+        <item name="android:listViewStyle">@style/Widget.Vega.DialogList</item>
         <item name="android:listDividerAlertDialog">@drawable/dialog_row_gap</item>
         <item name="android:listChoiceBackgroundIndicator">@drawable/dialog_row_bg</item>
         <item name="android:selectableItemBackground">@drawable/dialog_view_row_bg</item>
@@ -49,27 +49,27 @@
         <item name="android:listPreferredItemPaddingLeft">14dp</item>
         <item name="android:listPreferredItemPaddingRight">14dp</item>
         <item name="android:textColorAlertDialogListItem">@color/dialog_item_text</item>
-        <item name="android:textAppearanceListItemSmall">@style/TextAppearance.Mrowser.DialogItem</item>
+        <item name="android:textAppearanceListItemSmall">@style/TextAppearance.Vega.DialogItem</item>
         <!-- select_dialog_singlechoice_material sizes its rows with textAppearanceMedium. -->
-        <item name="android:textAppearanceMedium">@style/TextAppearance.Mrowser.DialogItem</item>
+        <item name="android:textAppearanceMedium">@style/TextAppearance.Vega.DialogItem</item>
         <item name="android:listChoiceIndicatorSingle">@drawable/dialog_choice_dot</item>
 
-        <item name="android:editTextStyle">@style/Widget.Mrowser.DialogField</item>
+        <item name="android:editTextStyle">@style/Widget.Vega.DialogField</item>
     </style>
 
-    <style name="Mrowser.DialogTitle" parent="">
+    <style name="Vega.DialogTitle" parent="">
         <item name="android:maxLines">1</item>
         <item name="android:scrollHorizontally">true</item>
-        <item name="android:textAppearance">@style/TextAppearance.Mrowser.DialogTitle</item>
+        <item name="android:textAppearance">@style/TextAppearance.Vega.DialogTitle</item>
     </style>
 
-    <style name="TextAppearance.Mrowser.DialogTitle" parent="@android:style/TextAppearance.Material.Title">
+    <style name="TextAppearance.Vega.DialogTitle" parent="@android:style/TextAppearance.Material.Title">
         <item name="android:textSize">21sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
-    <style name="TextAppearance.Mrowser.DialogItem" parent="@android:style/TextAppearance.Material.Subhead">
+    <style name="TextAppearance.Vega.DialogItem" parent="@android:style/TextAppearance.Material.Subhead">
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">@color/dialog_item_text</item>
     </style>
@@ -78,7 +78,7 @@
          style lands on the ButtonBarLayout itself (left-aligned: positive, negative, gap,
          neutral): the first button's 8dp margin + 18dp = the 26dp content inset. clipToPadding
          is off so a focused button's 1.05 scale is not cut by the padding. -->
-    <style name="Widget.Mrowser.DialogButtonBar" parent="">
+    <style name="Widget.Vega.DialogButtonBar" parent="">
         <item name="android:paddingStart">18dp</item>
         <item name="android:paddingEnd">26dp</item>
         <item name="android:paddingTop">10dp</item>
@@ -87,7 +87,7 @@
     </style>
 
     <!-- A dialog button. Also built by hand for FavoriteDialog's move row. -->
-    <style name="Widget.Mrowser.DialogButton" parent="@android:style/Widget.Material.Button.Borderless">
+    <style name="Widget.Vega.DialogButton" parent="@android:style/Widget.Material.Button.Borderless">
         <item name="android:layout_marginStart">8dp</item>
         <item name="android:background">@drawable/pill_bg</item>
         <item name="android:textColor">@color/pill_content</item>
@@ -103,13 +103,13 @@
         <item name="android:stateListAnimator">@animator/pill_focus_scale</item>
     </style>
 
-    <style name="Widget.Mrowser.DialogList" parent="@android:style/Widget.Material.ListView">
+    <style name="Widget.Vega.DialogList" parent="@android:style/Widget.Material.ListView">
         <item name="android:listSelector">@drawable/dialog_row_bg</item>
         <item name="android:divider">@drawable/dialog_row_gap</item>
         <item name="android:dividerHeight">4dp</item>
     </style>
 
-    <style name="Widget.Mrowser.DialogField" parent="@android:style/Widget.Material.EditText">
+    <style name="Widget.Vega.DialogField" parent="@android:style/Widget.Material.EditText">
         <item name="android:background">@drawable/dialog_field_bg</item>
         <item name="android:minHeight">46dp</item>
         <item name="android:paddingStart">14dp</item>

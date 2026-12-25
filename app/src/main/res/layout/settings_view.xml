@@ -25,244 +25,279 @@
             android:textStyle="bold" />
 
         <TextView
-            style="@style/Mrowser.SettingsSection"
+            style="@style/Vega.SettingsSection"
             android:text="@string/settings_section_playback" />
         <LinearLayout
             android:id="@+id/settingsAutoOpenRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_play_circle" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/auto_open_title" />
 
             <View
-                style="@style/Widget.Mrowser.SettingsSwitch" />
+                style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsFrameRateRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_timer" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/match_frame_rate_title" />
 
             <View
-                style="@style/Widget.Mrowser.SettingsSwitch" />
+                style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsResolutionRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_video" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/match_resolution_title" />
 
             <View
-                style="@style/Widget.Mrowser.SettingsSwitch" />
+                style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <TextView
-            style="@style/Mrowser.SettingsSection"
+            style="@style/Vega.SettingsSection"
             android:text="@string/settings_section_browsing" />
         <LinearLayout
             android:id="@+id/settingsSearchRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_global" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/search_engine_title" />
 
             <TextView
                 android:id="@+id/settingsSearchValue"
-                style="@style/Mrowser.SettingsValue" />
+                style="@style/Vega.SettingsValue" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsSuggestionsRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_search_status" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/search_suggestions_title" />
 
             <View
-                style="@style/Widget.Mrowser.SettingsSwitch" />
+                style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsAutofillRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_password_check" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/autofill_title" />
 
             <View
-                style="@style/Widget.Mrowser.SettingsSwitch" />
+                style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsPasswordsRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_key" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/passwords_title" />
 
             <TextView
                 android:id="@+id/settingsPasswordsValue"
-                style="@style/Mrowser.SettingsValue" />
+                style="@style/Vega.SettingsValue" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsDesktopRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_monitor" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/desktop_by_default_title" />
 
             <View
-                style="@style/Widget.Mrowser.SettingsSwitch" />
+                style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsPopupRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_eye_slash" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/block_popups_title" />
 
             <View
-                style="@style/Widget.Mrowser.SettingsSwitch" />
+                style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsAdsRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_shield_tick" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/block_ads_title" />
 
             <View
-                style="@style/Widget.Mrowser.SettingsSwitch" />
+                style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsCursorRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_speedometer" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/cursor_speed_title" />
 
             <TextView
                 android:id="@+id/settingsCursorValue"
-                style="@style/Mrowser.SettingsValue" />
+                style="@style/Vega.SettingsValue" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsCursorSizeRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_mouse" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/cursor_size_title" />
 
             <TextView
                 android:id="@+id/settingsCursorSizeValue"
-                style="@style/Mrowser.SettingsValue" />
+                style="@style/Vega.SettingsValue" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsCursorSnapRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_mouse_1" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/cursor_snap_title" />
 
             <View
-                style="@style/Widget.Mrowser.SettingsSwitch" />
+                style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsListsRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_filter" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/ad_block_lists_title" />
 
             <TextView
                 android:id="@+id/settingsListsValue"
-                style="@style/Mrowser.SettingsValue" />
+                style="@style/Vega.SettingsValue" />
         </LinearLayout>
         <TextView
-            style="@style/Mrowser.SettingsSection"
+            style="@style/Vega.SettingsSection"
             android:text="@string/settings_section_favorites" />
         <LinearLayout
             android:id="@+id/settingsExportRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_export_1" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/export_favorites_title" />
 
             <TextView
-                style="@style/Mrowser.SettingsValue"
+                style="@style/Vega.SettingsValue"
                 android:drawablePadding="0dp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/settingsImportRow"
-            style="@style/Widget.Mrowser.SettingsRow">
+            style="@style/Widget.Vega.SettingsRow">
             <ImageView
-                style="@style/Widget.Mrowser.SettingsIcon"
+                style="@style/Widget.Vega.SettingsIcon"
                 android:src="@drawable/broken_import_2" />
 
             <TextView
-                style="@style/Mrowser.SettingsLabel"
+                style="@style/Vega.SettingsLabel"
                 android:text="@string/import_favorites_title" />
 
             <TextView
-                style="@style/Mrowser.SettingsValue"
+                style="@style/Vega.SettingsValue"
                 android:drawablePadding="0dp" />
+        </LinearLayout>
+        <TextView
+            style="@style/Vega.SettingsSection"
+            android:text="@string/settings_section_privacy" />
+        <LinearLayout
+            android:id="@+id/settingsCookiesRow"
+            style="@style/Widget.Vega.SettingsRow">
+            <ImageView
+                style="@style/Widget.Vega.SettingsIcon"
+                android:src="@drawable/broken_eye_slash" />
+
+            <TextView
+                style="@style/Vega.SettingsLabel"
+                android:text="@string/clear_cookies_title" />
+
+            <ImageView
+                style="@style/Widget.Vega.SettingsIcon"
+                android:layout_marginEnd="0dp"
+                android:src="@drawable/broken_arrow_right_2" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/settingsCacheRow"
+            style="@style/Widget.Vega.SettingsRow">
+            <ImageView
+                style="@style/Widget.Vega.SettingsIcon"
+                android:src="@drawable/broken_refresh" />
+
+            <TextView
+                style="@style/Vega.SettingsLabel"
+                android:text="@string/clear_cache_title" />
+
+            <ImageView
+                style="@style/Widget.Vega.SettingsIcon"
+                android:layout_marginEnd="0dp"
+                android:src="@drawable/broken_arrow_right_2" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

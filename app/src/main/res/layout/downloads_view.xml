@@ -45,7 +45,7 @@
              clear: hiding a focused view drops focus behind the overlay (#32). -->
         <Button
             android:id="@+id/clearFinishedButton"
-            style="@style/Widget.Mrowser.Pill.Danger"
+            style="@style/Widget.Vega.Pill.Danger"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:drawableStart="@drawable/broken_trash"

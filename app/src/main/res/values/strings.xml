@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">mrowser</string>
+    <string name="app_name">Vega</string>
     <string name="url_hint">Search or type a web address</string>
     <string name="go">Go</string>
     <string name="back">Back</string>
@@ -45,7 +45,7 @@
     <string name="history">History</string>
     <string name="clear_history">Clear all</string>
     <string name="history_empty">No history yet — sites you visit will show up here.</string>
-    <string name="exit_title">Exit mrowser?</string>
+    <string name="exit_title">Exit Vega?</string>
     <string name="exit_message">Close the browser and return to the home screen.</string>
     <string name="exit">Exit</string>
     <string name="close_tab_title">Close this page?</string>
@@ -61,6 +61,13 @@
     <string name="settings_section_playback">Playback</string>
     <string name="settings_section_browsing">Browsing</string>
     <string name="settings_section_favorites">Favorites</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="clear_cookies_title">Clear cookies and site data</string>
+    <string name="clear_cache_title">Clear cache</string>
+    <string name="clear_cookies_message">Signs you out of every site and forgets what they stored. Favorites, logins and settings are kept.</string>
+    <string name="clear">Clear</string>
+    <string name="clear_cookies_done">Cookies and site data cleared</string>
+    <string name="clear_cache_done">Cache cleared</string>
     <string name="settings_toggle_state">%1$s, %2$s</string>
     <string name="on">On</string>
     <string name="off">Off</string>
@@ -88,13 +95,13 @@
     <string name="import_favorites_invalid">That isn\'t a favorites or bookmarks file.</string>
     <string name="import_favorites_unreadable">Couldn\'t read that file.</string>
     <string name="import_favorites_no_picker_title">No file picker</string>
-    <string name="import_favorites_no_picker">This device has no file picker, so mrowser can\'t open a file to import.\n\nExport still works: it saves %1$s to Downloads.</string>
+    <string name="import_favorites_no_picker">This device has no file picker, so Vega can\'t open a file to import.\n\nExport still works: it saves %1$s to Downloads.</string>
     <string name="ad_block_lists_generated">List generated %1$s · %2$s domains</string>
     <string name="ads_allowed_here">Ads allowed on this site</string>
     <string name="ads_blocked_here">Ads blocked on this site</string>
     <string name="ad_block_button">Ad blocker</string>
     <string name="ad_block_button_count">Ad blocker, %1$d blocked</string>
-    <string name="update_download_title">mrowser %1$s</string>
+    <string name="update_download_title">Vega %1$s</string>
     <string name="update_available">Update available — %1$s</string>
     <string name="update_title">Update to %1$s</string>
     <string name="update_body">%1$s\n\n%2$s</string>
@@ -147,8 +154,8 @@
     <string name="update_downloading">Downloading… %1$s / %2$s</string>
     <string name="update_downloading_starting">Downloading…</string>
     <string name="update_downloading_unknown">Downloading… %1$s</string>
-    <string name="update_saved">Saved to Downloads/%1$s\n\nInstall it from mrowser\'s Downloads page or your file manager. Your settings and favorites are kept.</string>
-    <string name="install_permission_title">Allow installs from mrowser</string>
+    <string name="update_saved">Saved to Downloads/%1$s\n\nInstall it from Vega\'s Downloads page or your file manager. Your settings and favorites are kept.</string>
+    <string name="install_permission_title">Allow installs from Vega</string>
     <string name="install_permission_message">To install apps you download, Android needs your OK once. On the next screen turn on Allow from this source, then come back and press Install again.</string>
     <string name="install_permission_open">Open settings</string>
     <string name="download_no_installer">This TV has no app installer.</string>
@@ -157,8 +164,8 @@
     <string name="download_confirm_message">%1$s\n\nSize: %2$s\nFrom: %3$s\nSaved to Downloads</string>
     <string name="download_unknown_size">Unknown size</string>
     <string name="download_action">Download</string>
-    <string name="download_unsupported">mrowser can\'t save this kind of download yet.</string>
-    <string name="download_storage_denied">mrowser needs storage access to save downloads on this TV.</string>
+    <string name="download_unsupported">Vega can\'t save this kind of download yet.</string>
+    <string name="download_storage_denied">Vega needs storage access to save downloads on this TV.</string>
     <string name="download_repeat_blocked">Blocked repeated download requests from this page.</string>
     <string name="download_failed_to_start">Couldn\'t start the download.</string>
     <string name="downloads">Downloads</string>
@@ -185,15 +192,15 @@
     <string name="download_delete_message">%1$s will be deleted from Downloads.</string>
     <string name="download_no_app">No app on this TV can open this file.</string>
     <string name="update_failed">Download failed. Try again.</string>
-    <string name="update_manual">mrowser can\'t save the file on this device.\n\nOpen this on another device:\n%1$s\n\nOr use Obtainium to keep mrowser updated for you.</string>
+    <string name="update_manual">Vega can\'t save the file on this device.\n\nOpen this on another device:\n%1$s\n\nOr use Obtainium to keep Vega updated for you.</string>
     <string name="obtainium_title">Obtainium not installed</string>
-    <string name="obtainium_message">Obtainium installs apps straight from GitHub Releases and keeps them updated for you — mrowser included.\n\nTo get it, open its page in mrowser, download the APK from its releases and install it from the Downloads page:\n\n%1$s</string>
+    <string name="obtainium_message">Obtainium installs apps straight from GitHub Releases and keeps them updated for you — Vega included.\n\nTo get it, open its page in Vega, download the APK from its releases and install it from the Downloads page:\n\n%1$s</string>
     <string name="page_error_title">This page didn\'t load</string>
     <string name="page_error_no_internet">The TV isn\'t connected to the internet. Check its network, then try again.</string>
-    <string name="page_error_not_found">mrowser couldn\'t find %1$s. Check the address, or the TV\'s internet connection.</string>
+    <string name="page_error_not_found">Vega couldn\'t find %1$s. Check the address, or the TV\'s internet connection.</string>
     <string name="page_error_timed_out">%1$s took too long to answer.</string>
     <string name="page_error_connection">Couldn\'t connect to %1$s.</string>
-    <string name="page_error_not_secure">%1$s has a certificate problem, so mrowser didn\'t open it.</string>
+    <string name="page_error_not_secure">%1$s has a certificate problem, so Vega didn\'t open it.</string>
     <string name="page_error_server">%1$s answered with an error and sent no page.</string>
     <string name="page_error_crashed">The page at %1$s stopped working.</string>
     <string name="page_error_killed">%1$s was closed to free up memory.</string>

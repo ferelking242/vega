@@ -11,30 +11,30 @@
 
     <LinearLayout
         android:id="@+id/pageMenuDesktopRow"
-        style="@style/Widget.Mrowser.SettingsRow">
+        style="@style/Widget.Vega.SettingsRow">
 
         <ImageView
-            style="@style/Widget.Mrowser.SettingsIcon"
+            style="@style/Widget.Vega.SettingsIcon"
             android:src="@drawable/broken_monitor" />
 
         <TextView
-            style="@style/Mrowser.SettingsLabel"
+            style="@style/Vega.SettingsLabel"
             android:text="@string/page_menu_desktop" />
 
         <View
-            style="@style/Widget.Mrowser.SettingsSwitch" />
+            style="@style/Widget.Vega.SettingsSwitch" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/pageMenuZoomRow"
-        style="@style/Widget.Mrowser.SettingsRow">
+        style="@style/Widget.Vega.SettingsRow">
 
         <ImageView
-            style="@style/Widget.Mrowser.SettingsIcon"
+            style="@style/Widget.Vega.SettingsIcon"
             android:src="@drawable/broken_search_zoom_in" />
 
         <TextView
-            style="@style/Mrowser.SettingsLabel"
+            style="@style/Vega.SettingsLabel"
             android:text="@string/page_menu_zoom" />
 
         <ImageView

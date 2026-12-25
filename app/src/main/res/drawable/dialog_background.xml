@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Every AlertDialog's card (Theme.Mrowser.Dialog). The 10dp side inset is a transparent margin
+<!-- Every AlertDialog's card (Theme.Vega.Dialog). The 10dp side inset is a transparent margin
      the stock decor pads its content by, so the content stays flush with the card. It exists only
      because ViewRootImpl measures a wrap-content window at config_prefDialogWidth (440dp on a
      "large" screen, which every 960x540dp TV is) and a ListView or a long message fills that, so a
