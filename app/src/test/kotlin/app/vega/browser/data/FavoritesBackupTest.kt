@@ -15,7 +15,7 @@ class FavoritesBackupTest {
 
     @Test fun `export is wrapped so a wrong file is detectable`() {
         val json = org.json.JSONObject(FavoritesBackup.toJson(listOf(a)))
-        assertEquals("mrowser", json.getString("app"))
+        assertEquals("vega", json.getString("app"))
         assertEquals(1, json.getInt("version"))
         assertEquals(1, json.getJSONArray("favorites").length())
     }
