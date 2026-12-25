@@ -89,6 +89,7 @@ import app.vega.browser.web.CursorLayout
 import app.vega.browser.web.DesktopUserAgent
 import app.vega.browser.web.ErrorNavigation
 import app.vega.browser.web.ExternalIntentLauncher
+import app.vega.browser.web.HoverPreview
 import app.vega.browser.web.IncomingUrl
 import app.vega.browser.web.MainFrameUrl
 import app.vega.browser.web.PageError
@@ -423,6 +424,9 @@ class MainActivity : Activity() {
                 recordHistory(url, webView.title)
                 tabPageChanged(url, webView.title)
                 autofill.onPageFinished(url)
+                // Resting the pointer on a cover starts its preview, like a desktop mouse.
+                webView.evaluateJavascript(HoverPreview.script(), null)
+                if (pageErrorView.visibility != View.VISIBLE) chrome.peek()
                 // Opening from home starts a fresh tab: drop any prior back-stack so
                 // BACK at this page reaches root (close-tab) instead of walking old
                 // pages / leftover about:blank entries from a previous tab.

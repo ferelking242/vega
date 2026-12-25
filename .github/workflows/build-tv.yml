@@ -29,18 +29,18 @@ jobs:
       - name: Install SDK packages
         run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Build TV APK (armeabi-v7a only)
-        run: ./gradlew :app:assembleDebug -Pmrowser.tvArmv7 --console=plain
+        run: ./gradlew :app:assembleDebug -Pvega.tvArmv7 --console=plain
       - name: Name the artifact
         run: |
           set -e
           SHA=$(git rev-parse --short HEAD)
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/mrowser-tv-armv7-$SHA.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk dist/mrowser-tv-armv7.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/vega-tv-armv7-$SHA.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk dist/vega-tv-armv7.apk
           echo "SHA=$SHA" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: mrowser-tv-armv7-${{ env.SHA }}
+          name: vega-tv-armv7-${{ env.SHA }}
           path: dist/*.apk
           if-no-files-found: error
       - name: Publish the TV download
@@ -52,5 +52,7 @@ jobs:
           body: |
             Automatic Android TV build from `${{ github.sha }}`.
 
-            Direct download: `mrowser-tv-armv7.apk` (32-bit ARM, armeabi-v7a).
+            Vega for Android TV — 32-bit ARM (armeabi-v7a).
+
+Direct download: `vega-tv-armv7.apk`.
           files: dist/*.apk

@@ -1,6 +1,8 @@
 <resources>
     <color name="surface">#FF141414</color>
     <color name="accent">#FFE50914</color>
+    <!-- The adaptive icon's plate: near-black, so the red V and its sparkle carry it. -->
+    <color name="launcher_background">#FF111111</color>
     <color name="on_surface">#FFFFFFFF</color>
     <color name="hint">#FF8C8C8C</color>
     <color name="cursor_outline">#CCFFFFFF</color>

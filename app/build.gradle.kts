@@ -25,7 +25,9 @@ android {
         versionName = "1.0.0"
         // The TV boxes this ships to are 32-bit ARM. There is no native code today; the
         // filter keeps a future dependency from turning the APK into a 64-bit one.
-        if (project.hasProperty("mrowser.tvArmv7")) {
+        // `-Pvega.tvArmv7`: one 32-bit ARM APK for the TV box. `-Pmrowser.tvArmv7` is the
+        // same switch under its old name, kept so an existing script keeps working.
+        if (project.hasProperty("vega.tvArmv7") || project.hasProperty("mrowser.tvArmv7")) {
             ndk { abiFilters += listOf("armeabi-v7a") }
         }
     }

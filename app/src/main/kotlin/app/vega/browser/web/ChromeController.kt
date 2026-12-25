@@ -1,6 +1,10 @@
 package app.vega.browser.web
 
+import android.os.Handler
+import android.os.Looper
 import android.view.View
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import android.widget.EditText
 
@@ -18,11 +22,29 @@ class ChromeController(
     private val webView: View
 ) {
     private var state = ChromeVisibility.State.HIDDEN
+    private val handler = Handler(Looper.getMainLooper())
+    private val hideAfterPeek = Runnable { onPageInteracted() }
 
     val isVisible: Boolean get() = state == ChromeVisibility.State.VISIBLE
 
     fun requestReveal(atTop: Boolean) = dispatch(ChromeVisibility.Event.RevealRequested(atTop))
-    fun onInteracted() = dispatch(ChromeVisibility.Event.Interacted)
+    fun onInteracted() {
+        handler.removeCallbacks(hideAfterPeek)
+        dispatch(ChromeVisibility.Event.Interacted)
+    }
+
+    /**
+     * Shows the bar for a moment when a page opens. It is otherwise hidden until the pointer
+     * finds the top edge — which is not obvious on a TV, where the complaint was pages with
+     * "no header". Any interaction keeps it up; the timer only takes back an untouched peek.
+     */
+    fun peek(durationMs: Long = PEEK_MS) {
+        if (state == ChromeVisibility.State.VISIBLE) return
+        requestReveal(atTop = true)
+        if (state != ChromeVisibility.State.VISIBLE) return
+        handler.removeCallbacks(hideAfterPeek)
+        handler.postDelayed(hideAfterPeek, durationMs)
+    }
     fun onPageInteracted() = dispatch(ChromeVisibility.Event.PageInteracted)
 
     /**
@@ -32,6 +54,7 @@ class ChromeController(
      * left alone — the overlay is taking it, so the page must not.
      */
     fun dismiss() {
+        handler.removeCallbacks(hideAfterPeek)
         val next = ChromeVisibility.reduce(state, ChromeVisibility.Event.Dismissed)
         if (next == state) return
         state = next
@@ -39,10 +62,16 @@ class ChromeController(
         bar.visibility = View.GONE
     }
 
+    private companion object {
+        /** Long enough to read the strip, short enough not to sit on the page. */
+        const val PEEK_MS = 4500L
+    }
+
     private fun dispatch(event: ChromeVisibility.Event) {
         val next = ChromeVisibility.reduce(state, event)
         if (next == state) return
         state = next
+        if (next != ChromeVisibility.State.VISIBLE) handler.removeCallbacks(hideAfterPeek)
         if (next == ChromeVisibility.State.VISIBLE) animateIn() else animateOut()
     }
 
