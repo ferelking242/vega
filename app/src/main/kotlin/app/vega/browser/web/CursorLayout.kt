@@ -13,6 +13,8 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.FrameLayout
 import app.vega.browser.R
@@ -447,9 +449,29 @@ class CursorLayout @JvmOverloads constructor(
         private const val BUSY_STROKE_DP = 2.5f
         private const val RIPPLE_DP = 16f
         private const val RIPPLE_MS = 320L
-        private const val TARGET_CORNER_DP = 8f
-        private const val CORNER_LEN_DP = 7f
+        private const val TARGET_CORNER_DP = 6f
         private const val BUSY_PERIOD_MS = 900L
         private const val BUSY_SWEEP_DEG = 90f
+
+        /** The pointer is sized from the Cursor size setting, kept between these. */
+        private const val POINTER_SCALE = 4.2f
+        private const val MIN_POINTER_DP = 18f
+        private const val MAX_POINTER_DP = 34f
+
+        /** Width over height of the arrow, so it is never stretched. */
+        private const val ARROW_ASPECT = 0.564f
+
+        /**
+         * A pointing hand in unit space (x, y, width, height, corner radius): index finger,
+         * then three folded ones, the palm, and the thumb.
+         */
+        private val HAND_PARTS = arrayOf(
+            floatArrayOf(0.36f, 0.02f, 0.15f, 0.52f, 0.075f),
+            floatArrayOf(0.51f, 0.20f, 0.15f, 0.36f, 0.075f),
+            floatArrayOf(0.64f, 0.25f, 0.14f, 0.31f, 0.070f),
+            floatArrayOf(0.76f, 0.31f, 0.13f, 0.25f, 0.065f),
+            floatArrayOf(0.34f, 0.44f, 0.55f, 0.50f, 0.120f),
+            floatArrayOf(0.14f, 0.48f, 0.26f, 0.19f, 0.095f)
+        )
     }
 }

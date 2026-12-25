@@ -47,6 +47,9 @@ class PlayerActivity : Activity() {
     private var player: ExoPlayer? = null
     private var subtitleController: SubtitleSyncController? = null
     private var playerView: PlayerView? = null
+
+    /** Whether this stream brought side-loaded subtitles, so the delay rows have a target. */
+    private var hasSubtitles = false
     private var streamUrl: String? = null
 
     /** The subtitle delay on screen, so a press on the label can put it back to zero. */
@@ -70,6 +73,7 @@ class PlayerActivity : Activity() {
 
         val json = intent.getStringExtra(EXTRA_REQUEST) ?: run { finish(); return }
         val request = PlaybackRequest.fromJson(json)
+        hasSubtitles = request.subtitles.isNotEmpty()
         streamUrl = request.url
 
         val trackSelector = DefaultTrackSelector(this)
@@ -435,7 +439,7 @@ class PlayerActivity : Activity() {
 
     /** Earlier, later, and the value itself as a reset; only when the stream has subtitles. */
     private fun delayActions(p: ExoPlayer): Array<ActionDialog.Action> {
-        if (request.subtitles.isEmpty()) return emptyArray()
+        if (!hasSubtitles) return emptyArray()
         return arrayOf(
             ActionDialog.Action(R.string.sub_sync_earlier, R.drawable.broken_arrow_left_2) {
                 subtitleController?.adjust(-STEP_MS)
