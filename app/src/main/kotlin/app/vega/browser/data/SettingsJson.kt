@@ -16,6 +16,7 @@ object SettingsJson {
             .put("blockPopups", settings.blockPopups)
             .put("blockAds", settings.blockAds)
             .put("cosmeticAds", settings.cosmeticAds)
+            .put("googleDefaultsApplied", settings.googleDefaultsApplied)
             .put("adsAllowedOn", JSONArray(settings.adsAllowedOn.sorted()))
             .put("matchFrameRate", settings.matchFrameRate)
             .put("matchResolution", settings.matchResolution)
@@ -66,7 +67,8 @@ object SettingsJson {
                 subtitlesEnabled = o.optBoolean("subtitlesEnabled", defaults.subtitlesEnabled),
                 seekStepSeconds = seekStep(o.optInt("seekStepSeconds", defaults.seekStepSeconds)),
                 seeded = o.optBoolean("seeded", defaults.seeded),
-                navHintShown = o.optBoolean("navHintShown", defaults.navHintShown)
+                navHintShown = o.optBoolean("navHintShown", defaults.navHintShown),
+                googleDefaultsApplied = o.optBoolean("googleDefaultsApplied", defaults.googleDefaultsApplied)
             )
         } catch (e: JSONException) {
             Settings()

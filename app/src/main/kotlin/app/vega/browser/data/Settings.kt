@@ -55,5 +55,11 @@ data class Settings(
     /** What the player's rewind/forward buttons skip, in seconds. */
     val seekStepSeconds: Int = 30,
     /** Internal bookkeeping, not a user preference: hold-BACK hint shown once. */
-    val navHintShown: Boolean = false
+    val navHintShown: Boolean = false,
+
+    /**
+     * Written by the build that made Google, suggestions and ad blocking the defaults; an older
+     * file has it unset and [JsonSettingsStore] brings it up to them once.
+     */
+    val googleDefaultsApplied: Boolean = false
 )

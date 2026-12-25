@@ -388,14 +388,17 @@ class CursorLayout @JvmOverloads constructor(
     private fun drawHand(canvas: Canvas, x: Float, y: Float, size: Float) {
         val s = size * 0.95f
         val pad = 0.8f * density
+        // The index fingertip, not the middle of the drawing, is where the click lands.
+        val ox = x - FINGERTIP_X * s
+        val oy = y - FINGERTIP_Y * s
         for (pass in 0..1) {
             val grow = if (pass == 0) pad else 0f
             val paint = if (pass == 0) pointerHaloFill else pointerFill
             for (part in HAND_PARTS) {
-                val l = x + part[0] * s - grow
-                val t = y + part[1] * s - grow
-                val r = x + (part[0] + part[2]) * s + grow
-                val b = y + (part[1] + part[3]) * s + grow
+                val l = ox + part[0] * s - grow
+                val t = oy + part[1] * s - grow
+                val r = ox + (part[0] + part[2]) * s + grow
+                val b = oy + (part[1] + part[3]) * s + grow
                 canvas.drawRoundRect(l, t, r, b, part[4] * s + grow, part[4] * s + grow, paint)
             }
         }
@@ -460,6 +463,10 @@ class CursorLayout @JvmOverloads constructor(
 
         /** Width over height of the arrow, so it is never stretched. */
         private const val ARROW_ASPECT = 0.564f
+
+        /** The index fingertip of [HAND_PARTS], in its unit space. */
+        private const val FINGERTIP_X = 0.435f
+        private const val FINGERTIP_Y = 0.02f
 
         /**
          * A pointing hand in unit space (x, y, width, height, corner radius): index finger,
