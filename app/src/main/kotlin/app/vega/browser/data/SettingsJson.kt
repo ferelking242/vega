@@ -20,6 +20,7 @@ object SettingsJson {
             .put("matchResolution", settings.matchResolution)
             .put("searchEngine", settings.searchEngine.id)
             .put("suggestionsEnabled", settings.suggestionsEnabled)
+            .put("restoreTabs", settings.restoreTabs)
             .put("autofillEnabled", settings.autofillEnabled)
             .put("cursorSize", settings.cursorSize.name)
             .put("cursorSnap", settings.cursorSnap)
@@ -49,6 +50,7 @@ object SettingsJson {
                 matchResolution = o.optBoolean("matchResolution", defaults.matchResolution),
                 searchEngine = SearchEngine.fromId(o.optString("searchEngine", null)),
                 suggestionsEnabled = o.optBoolean("suggestionsEnabled", defaults.suggestionsEnabled),
+                restoreTabs = o.optBoolean("restoreTabs", defaults.restoreTabs),
                 autofillEnabled = o.optBoolean("autofillEnabled", defaults.autofillEnabled),
                 cursorSize = enumOrDefault(o.optString("cursorSize"), defaults.cursorSize),
                 cursorSnap = o.optBoolean("cursorSnap", defaults.cursorSnap),

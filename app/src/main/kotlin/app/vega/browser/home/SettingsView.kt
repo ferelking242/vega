@@ -32,6 +32,7 @@ class SettingsView @JvmOverloads constructor(
     private val adsRow: View
     private val searchRow: View
     private val suggestionsRow: View
+    private val restoreTabsRow: View
     private val autofillRow: View
     private val passwordsRow: View
     private val cursorRow: View
@@ -67,6 +68,7 @@ class SettingsView @JvmOverloads constructor(
         adsRow = findViewById(R.id.settingsAdsRow)
         searchRow = findViewById(R.id.settingsSearchRow)
         suggestionsRow = findViewById(R.id.settingsSuggestionsRow)
+        restoreTabsRow = findViewById(R.id.settingsRestoreTabsRow)
         autofillRow = findViewById(R.id.settingsAutofillRow)
         passwordsRow = findViewById(R.id.settingsPasswordsRow)
         cursorRow = findViewById(R.id.settingsCursorRow)
@@ -89,6 +91,7 @@ class SettingsView @JvmOverloads constructor(
         adsRow.setOnClickListener { toggleBlockAds() }
         searchRow.setOnClickListener { pickSearchEngine() }
         suggestionsRow.setOnClickListener { toggleSuggestions() }
+        restoreTabsRow.setOnClickListener { toggleRestoreTabs() }
         autofillRow.setOnClickListener { toggleAutofill() }
         passwordsRow.setOnClickListener { onManagePasswords() }
         cursorRow.setOnClickListener { pickCursor() }
@@ -150,6 +153,7 @@ class SettingsView @JvmOverloads constructor(
         showToggle(popupRow, R.string.block_popups_title, s.blockPopups)
         showToggle(adsRow, R.string.block_ads_title, s.blockAds)
         showToggle(suggestionsRow, R.string.search_suggestions_title, s.suggestionsEnabled)
+        showToggle(restoreTabsRow, R.string.restore_tabs_title, s.restoreTabs)
         showToggle(autofillRow, R.string.autofill_title, s.autofillEnabled)
         showToggle(cursorSnapRow, R.string.cursor_snap_title, s.cursorSnap)
         searchValue.text = s.searchEngine.label
@@ -216,6 +220,12 @@ class SettingsView @JvmOverloads constructor(
     private fun toggleSuggestions() {
         val s = current()
         repository?.update(s.copy(suggestionsEnabled = !s.suggestionsEnabled))
+        render()
+    }
+
+    private fun toggleRestoreTabs() {
+        val s = current()
+        repository?.update(s.copy(restoreTabs = !s.restoreTabs))
         render()
     }
 

@@ -102,6 +102,20 @@
                 style="@style/Widget.Vega.SettingsSwitch" />
         </LinearLayout>
         <LinearLayout
+            android:id="@+id/settingsRestoreTabsRow"
+            style="@style/Widget.Vega.SettingsRow">
+            <ImageView
+                style="@style/Widget.Vega.SettingsIcon"
+                android:src="@drawable/broken_clock" />
+
+            <TextView
+                style="@style/Vega.SettingsLabel"
+                android:text="@string/restore_tabs_title" />
+
+            <View
+                style="@style/Widget.Vega.SettingsSwitch" />
+        </LinearLayout>
+        <LinearLayout
             android:id="@+id/settingsAutofillRow"
             style="@style/Widget.Vega.SettingsRow">
             <ImageView

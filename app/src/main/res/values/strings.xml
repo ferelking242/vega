@@ -51,6 +51,8 @@
     <string name="close_tab_title">Close this page?</string>
     <string name="close_tab_message">Return to the home screen.</string>
     <string name="close_tab">Close</string>
+    <string name="new_tab">New tab</string>
+    <string name="tab_close">Close tab</string>
     <string name="nav_hint">Hold BACK for the address bar</string>
     <string name="auto_open_title">Auto-open synced player</string>
     <string name="match_frame_rate_title">Match frame rate</string>
@@ -61,6 +63,7 @@
     <string name="settings_section_playback">Playback</string>
     <string name="settings_section_browsing">Browsing</string>
     <string name="settings_section_favorites">Favorites</string>
+    <string name="restore_tabs_title">Reopen tabs at start</string>
     <string name="settings_section_privacy">Privacy</string>
     <string name="clear_cookies_title">Clear cookies and site data</string>
     <string name="clear_cache_title">Clear cache</string>

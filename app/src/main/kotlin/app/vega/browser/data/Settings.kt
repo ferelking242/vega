@@ -26,6 +26,8 @@ data class Settings(
     val searchEngine: SearchEngine = SearchEngine.DEFAULT,
     /** Ask the engine for search suggestions under the address field while typing. */
     val suggestionsEnabled: Boolean = true,
+    /** Reopen the tabs of the last session at launch, instead of the home screen. */
+    val restoreTabs: Boolean = true,
     /** Fill saved logins into password forms, and offer to save new ones. */
     val autofillEnabled: Boolean = true,
     /** How big the D-pad pointer is drawn. */

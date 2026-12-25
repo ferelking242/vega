@@ -17,11 +17,15 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.ImageView
 import android.widget.TextView
 import app.vega.browser.R
 import app.vega.browser.data.Favorite
 import app.vega.browser.data.FavoritesRepository
+import app.vega.browser.data.Shortcut
+import app.vega.browser.data.ShortcutFolder
+import app.vega.browser.data.Shortcuts
 import app.vega.browser.update.Release
 import app.vega.browser.web.SearchEngine
 import app.vega.browser.web.SuggestionController
@@ -40,6 +44,9 @@ class HomeView @JvmOverloads constructor(
 ) : FrameLayout(context, attrs) {
 
     private val grid: GridLayout
+    private val chips: LinearLayout
+    private val sectionTitle: TextView
+    private val addButton: Button
     private val emptyHint: TextView
     private val countBadge: TextView
     private val urlInput: EditText
@@ -58,6 +65,9 @@ class HomeView @JvmOverloads constructor(
     private var onSettings: () -> Unit = {}
     private var onUpdate: (Release) -> Unit = {}
     private var pendingUpdate: Release? = null
+
+    /** The folder the grid is showing; null is Bookmarks, the user's own list. */
+    private var folder: ShortcutFolder? = null
     private var suggestionsEnabled: () -> Boolean = { true }
     private var suggestionController: SuggestionController? = null
 
@@ -70,6 +80,9 @@ class HomeView @JvmOverloads constructor(
     init {
         LayoutInflater.from(context).inflate(R.layout.home_view, this, true)
         grid = findViewById(R.id.favoritesGrid)
+        chips = findViewById(R.id.homeFolderChips)
+        sectionTitle = findViewById(R.id.homeSectionTitle)
+        addButton = findViewById(R.id.homeAddButton)
         emptyHint = findViewById(R.id.emptyHint)
         countBadge = findViewById(R.id.homeCount)
         urlInput = findViewById(R.id.homeUrlInput)
@@ -224,13 +237,27 @@ class HomeView @JvmOverloads constructor(
         // when focus was ours to begin with: a refresh from the chrome bar's star
         // button runs while this overlay is hidden and must not steal it.
         val hadFocus = findFocus() != null
+        renderChips()
+        val shown = folder
         val items = repository?.findAll().orEmpty()
         grid.removeAllViews()
-        emptyHint.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
-        countBadge.text = items.size.toString()
-        countBadge.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
-        grid.addView(addTile())
-        items.forEach { grid.addView(card(it)) }
+        if (shown == null) {
+            sectionTitle.setText(R.string.bookmarks)
+            addButton.visibility = View.VISIBLE
+            emptyHint.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+            countBadge.text = items.size.toString()
+            countBadge.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+            grid.addView(addTile())
+            items.forEach { grid.addView(card(it)) }
+        } else {
+            sectionTitle.text = shown.title
+            // A folder is a fixed list: nothing to add, nothing to be empty.
+            addButton.visibility = View.GONE
+            emptyHint.visibility = View.GONE
+            countBadge.text = shown.sites.size.toString()
+            countBadge.visibility = View.VISIBLE
+            shown.sites.forEach { grid.addView(shortcutCard(it)) }
+        }
         if (!hadFocus) return
         // The dialog's own window holds input meanwhile, so seating focus here is what
         // the D-pad finds when it closes (#47): the moved or edited card, not the pill.
@@ -268,6 +295,41 @@ class HomeView @JvmOverloads constructor(
         }
     }
 
+    /** Bookmarks first, then one chip per folder; the chosen one carries the red outline. */
+    private fun renderChips() {
+        chips.removeAllViews()
+        chips.addView(chip(null))
+        Shortcuts.folders.forEach { chips.addView(chip(it)) }
+    }
+
+    private fun chip(target: ShortcutFolder?): View {
+        val selected = folder?.id == target?.id
+        val label = target?.title ?: context.getString(R.string.bookmarks)
+        val icon = target?.icon ?: R.drawable.broken_bookmark
+        return TextView(context).apply {
+            text = label
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextColor(context.getColor(R.color.on_surface))
+            setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+            compoundDrawablePadding = dp(8)
+            compoundDrawableTintList = ColorStateList.valueOf(
+                context.getColor(if (selected) R.color.accent else R.color.text_secondary)
+            )
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(14), 0, dp(14), 0)
+            setBackgroundResource(if (selected) R.drawable.tab_pill_active else R.drawable.tab_pill_bg)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(38)
+            ).apply { marginEnd = dp(8) }
+            isFocusable = true
+            isClickable = true
+            setOnClickListener {
+                folder = target
+                refresh()
+            }
+        }
+    }
+
     private fun addTile(): View {
         val v = LayoutInflater.from(context).inflate(R.layout.favorite_add_card, grid, false)
         v.setOnClickListener { onAdd() }
@@ -276,18 +338,27 @@ class HomeView @JvmOverloads constructor(
     }
 
     private fun card(fav: Favorite): View {
+        val v = tile(fav.title, fav.url) { onOpen(fav) }
+        // Hold OK opens the actions; switching the star from a distance is one press away.
+        v.setOnLongClickListener { onActions(fav); true }
+        return v
+    }
+
+    /** A folder's site: the bookmark tile without the bookmark's long-press actions. */
+    private fun shortcutCard(shortcut: Shortcut): View =
+        tile(shortcut.title, shortcut.url) { onSubmitUrl(shortcut.url) }
+
+    private fun tile(titleText: String, url: String, onClick: () -> Unit): View {
         val v = LayoutInflater.from(context).inflate(R.layout.favorite_card, grid, false)
         val letter = v.findViewById<TextView>(R.id.cardLetter)
         val title = v.findViewById<TextView>(R.id.cardTitle)
         val host = v.findViewById<TextView>(R.id.cardHost)
-        letter.text = fav.title.trim().take(1).uppercase().ifEmpty { "•" }
-        letter.backgroundTintList = ColorStateList.valueOf(colorFor(fav.url))
-        title.text = fav.title.ifBlank { fav.url }
-        host.text = UrlHost.of(fav.url)?.removePrefix("www.") ?: fav.url
-        v.tag = fav.url
-        v.setOnClickListener { onOpen(fav) }
-        // Hold OK opens the actions; switching the star from a distance is one press away.
-        v.setOnLongClickListener { onActions(fav); true }
+        letter.text = titleText.trim().take(1).uppercase().ifEmpty { "•" }
+        letter.backgroundTintList = ColorStateList.valueOf(colorFor(url))
+        title.text = titleText.ifBlank { url }
+        host.text = UrlHost.of(url)?.removePrefix("www.") ?: url
+        v.tag = url
+        v.setOnClickListener { onClick() }
         // card_bg draws the white ring; this adds the lift, the scale and a medium-weight title.
         v.setOnFocusChangeListener { card, hasFocus ->
             lift(card, hasFocus)

@@ -42,6 +42,7 @@ import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import app.vega.browser.adblock.AdBlocker
+import app.vega.browser.data.BrowserTab
 import app.vega.browser.data.DefaultFavorites
 import app.vega.browser.data.DocumentPicker
 import app.vega.browser.data.Favorite
@@ -52,6 +53,7 @@ import app.vega.browser.data.JsonCredentialsStore
 import app.vega.browser.data.JsonFavoritesStore
 import app.vega.browser.data.JsonHistoryStore
 import app.vega.browser.data.JsonSettingsStore
+import app.vega.browser.data.JsonTabsStore
 import app.vega.browser.download.ChipText
 import app.vega.browser.download.DownloadConfirmDialog
 import app.vega.browser.download.DownloadFileName
@@ -103,6 +105,7 @@ import app.vega.browser.web.RegistrableDomain
 import app.vega.browser.web.SiteSettings
 import app.vega.browser.web.SuggestionController
 import app.vega.browser.web.SuggestionPanel
+import app.vega.browser.web.TabStrip
 import app.vega.browser.web.UrlDisplay
 import app.vega.browser.web.UrlHost
 import app.vega.browser.web.UrlNormalizer
@@ -116,6 +119,10 @@ class MainActivity : Activity() {
     private lateinit var chrome: ChromeController
     private lateinit var chromeClient: BrowserWebChromeClient
     private lateinit var sniffer: StreamSniffer
+    private lateinit var tabStrip: TabStrip
+    private lateinit var tabsStore: JsonTabsStore
+    private var tabList: MutableList<BrowserTab> = mutableListOf()
+    private var activeTab = 0
     private lateinit var adBlocker: AdBlocker
     private lateinit var playChip: TextView
     private lateinit var favoriteButton: ImageButton
@@ -319,6 +326,7 @@ class MainActivity : Activity() {
         downloadsView = findViewById(R.id.downloadsView)
         pageErrorView = findViewById(R.id.pageErrorView)
         val bar = findViewById<View>(R.id.chromeBar)
+        tabStrip = findViewById(R.id.tabStrip)
         urlSuggestions = findViewById(R.id.urlSuggestions)
         val backButton = findViewById<ImageButton>(R.id.backButton)
         val reloadButton = findViewById<ImageButton>(R.id.reloadButton)
@@ -335,6 +343,7 @@ class MainActivity : Activity() {
         history = JsonHistoryStore(File(filesDir, "history.json"))
         settings = JsonSettingsStore(File(filesDir, "settings.json"))
         credentials = JsonCredentialsStore(File(filesDir, "logins.json"))
+        tabsStore = JsonTabsStore(File(filesDir, "tabs.json"))
         seedDefaultFavorites()
 
         updateIo = Executors.newSingleThreadExecutor()
@@ -389,6 +398,7 @@ class MainActivity : Activity() {
             adBlocker,
             onNavigate = { url ->
                 updateUrlText(url)
+                tabPageChanged(url, null)
                 // onPageStarted: a new page may offer downloads again (a download never commits)
                 downloadOffers.reset()
                 pageMenu.onNavigate(url)
@@ -411,6 +421,7 @@ class MainActivity : Activity() {
                 httpErrorStatus = 0
                 httpErrorAction = PageError.HttpErrorAction.IGNORE
                 recordHistory(url, webView.title)
+                tabPageChanged(url, webView.title)
                 autofill.onPageFinished(url)
                 // Opening from home starts a fresh tab: drop any prior back-stack so
                 // BACK at this page reaches root (close-tab) instead of walking old
@@ -700,6 +711,8 @@ class MainActivity : Activity() {
         // Launched by another app's link (Vega is a registered browser), or from the
         // launcher / TV home row. Only the former has a page to go to.
         val link = IncomingUrl.fromViewIntent(intent?.action, intent?.dataString)
+        // Before any page loads: a link launch records into tab 0, and the rest still restore.
+        initTabs()
         val crashed = crashedUrl
         val killed = rendererKilled
         crashedUrl = null
@@ -713,8 +726,12 @@ class MainActivity : Activity() {
             }
             crashed != null -> showHome()
             link != null -> openUrl(link)
-            else -> showHome()
+            else -> firstPage()
         }
+
+        tabStrip.onSelect = { index -> selectTab(index) }
+        tabStrip.onClose = { index -> closeTab(index) }
+        tabStrip.onNew = { newTab() }
     }
 
     /** A link from another app while Vega is already running. `singleTask` sends it here
@@ -1357,6 +1374,90 @@ class MainActivity : Activity() {
         downloadChip.visibility = View.VISIBLE
     }
 
+    /** The tab list at launch: the last session's when the setting asks for it, else one blank. */
+    private fun initTabs() {
+        val saved = tabsStore.load()
+        val restore = settings.get().restoreTabs && saved.tabs.isNotEmpty()
+        tabList = if (restore) saved.tabs.toMutableList() else mutableListOf(BrowserTab())
+        activeTab = if (restore) saved.active.coerceIn(0, tabList.lastIndex) else 0
+        renderTabs()
+    }
+
+    /** The first page: the active tab's, or the home screen when it has none. */
+    private fun firstPage() {
+        val url = tabList.getOrNull(activeTab)?.url.orEmpty()
+        if (url.isBlank()) showHome() else openUrl(url)
+    }
+
+    /** A tab holds a page, not a stack of them: switching loads that page into the one WebView. */
+    private fun selectTab(index: Int) {
+        if (index !in tabList.indices) return
+        activeTab = index
+        renderTabs()
+        saveTabs()
+        val url = tabList[index].url
+        when {
+            url.isBlank() -> showHome()
+            url != webView.url -> openUrl(url)
+            else -> hideAllOverlays()
+        }
+    }
+
+    private fun newTab() {
+        if (tabList.getOrNull(activeTab)?.isBlank == true) {
+            showHome()
+            return
+        }
+        tabList.add(activeTab + 1, BrowserTab())
+        activeTab++
+        renderTabs()
+        saveTabs()
+        showHome()
+    }
+
+    private fun closeTab(index: Int) {
+        if (index !in tabList.indices) return
+        val wasActive = index == activeTab
+        tabList.removeAt(index)
+        if (tabList.isEmpty()) tabList.add(BrowserTab())
+        if (index < activeTab) activeTab-- else if (wasActive) activeTab = index
+        activeTab = activeTab.coerceIn(0, tabList.lastIndex)
+        renderTabs()
+        saveTabs()
+        if (!wasActive) return
+        val url = tabList[activeTab].url
+        if (url.isBlank()) showHome() else openUrl(url)
+    }
+
+    /** The page changed: the active tab follows it, so the strip and the file stay true. */
+    private fun tabPageChanged(url: String?, title: String?) {
+        if (tabList.isEmpty() || url == null || !isWebUrl(url)) return
+        val current = tabList[activeTab]
+        val next = current.copy(url = url, title = title ?: current.title)
+        if (next == current) return
+        tabList[activeTab] = next
+        renderTabs()
+        saveTabs()
+    }
+
+    /** BACK to home closed the page: the tab must not reopen it next launch. */
+    private fun blankActiveTab() {
+        if (tabList.isEmpty()) return
+        tabList[activeTab] = BrowserTab()
+        renderTabs()
+        saveTabs()
+    }
+
+    private fun renderTabs() {
+        if (!::tabStrip.isInitialized) return
+        tabStrip.render(tabList, activeTab)
+    }
+
+    private fun saveTabs() {
+        if (!::tabsStore.isInitialized) return
+        tabsStore.save(tabList, activeTab)
+    }
+
     /** The last press on the page, in uptime millis; see [pageGestureRecent]. */
     private var lastPageGesture = 0L
 
@@ -1437,6 +1538,8 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        // The title arrives after the load finished, and a kill can follow any pause.
+        saveTabs()
         if (::webView.isInitialized && !webViewGone) webView.onPause()
         if (::downloads.isInitialized) downloads.stop()
     }
@@ -1591,6 +1694,7 @@ class MainActivity : Activity() {
     /** Close the page (blank it, so nothing keeps playing behind) and go home. */
     private fun closeToHome() {
         webView.loadUrl("about:blank")
+        blankActiveTab()
         showHome()
     }
 

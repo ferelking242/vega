@@ -120,8 +120,8 @@ class FavoritesBackupTest {
     @Test fun `a random html page is still not a favorites file`() =
         assertNull(FavoritesBackup.parse("<html><body>hello</body></html>"))
 
-    @Test fun `a json file is from mrowser`() =
-        assertEquals(FavoritesBackup.Source.MROWSER, FavoritesBackup.parse(FavoritesBackup.toJson(listOf(a)))!!.source)
+    @Test fun `a json file is from vega or mrowser`() =
+        assertEquals(FavoritesBackup.Source.VEGA, FavoritesBackup.parse(FavoritesBackup.toJson(listOf(a)))!!.source)
 
     @Test fun `caps new favorites, not ones already present`() {
         val existing = listOf(Favorite("a", "https://a.example/"))
