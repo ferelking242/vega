@@ -3,8 +3,6 @@ package app.vega.browser.web
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.os.Handler
-import android.os.Looper
 import android.view.ViewGroup
 import android.widget.EditText
 
@@ -12,9 +10,9 @@ import android.widget.EditText
  * Drives the address-bar overlay: visibility state, slide/fade animation, and
  * focus handoff. Visibility decisions delegate to ChromeVisibility.
  *
- * The bar is only ever opened for interaction (MENU, or a BACK hold), so it never
- * auto-hides: it stays up while the user types / navigates and closes on BACK,
- * MENU, or submit.
+ * The bar opens for interaction (MENU, or a BACK hold) and then stays up while the user
+ * types or navigates, closing on BACK, MENU, or submit. A page load may also peek it: shown
+ * briefly to say where it lives, taken back unless touched.
  */
 class ChromeController(
     private val bar: View,
@@ -28,15 +26,18 @@ class ChromeController(
     val isVisible: Boolean get() = state == ChromeVisibility.State.VISIBLE
 
     fun requestReveal(atTop: Boolean) = dispatch(ChromeVisibility.Event.RevealRequested(atTop))
+
     fun onInteracted() {
         handler.removeCallbacks(hideAfterPeek)
         dispatch(ChromeVisibility.Event.Interacted)
     }
 
+    fun onPageInteracted() = dispatch(ChromeVisibility.Event.PageInteracted)
+
     /**
      * Shows the bar for a moment when a page opens. It is otherwise hidden until the pointer
-     * finds the top edge — which is not obvious on a TV, where the complaint was pages with
-     * "no header". Any interaction keeps it up; the timer only takes back an untouched peek.
+     * finds the top edge, which is not obvious on a TV: without the peek a page looked like it
+     * had no header at all. Interaction keeps it up; the timer only takes back an untouched peek.
      */
     fun peek(durationMs: Long = PEEK_MS) {
         if (state == ChromeVisibility.State.VISIBLE) return
@@ -45,7 +46,6 @@ class ChromeController(
         handler.removeCallbacks(hideAfterPeek)
         handler.postDelayed(hideAfterPeek, durationMs)
     }
-    fun onPageInteracted() = dispatch(ChromeVisibility.Event.PageInteracted)
 
     /**
      * An overlay is opening over the page. The bar goes at once rather than sliding: the
