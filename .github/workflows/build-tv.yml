@@ -54,5 +54,5 @@ jobs:
 
             Vega for Android TV — 32-bit ARM (armeabi-v7a).
 
-Direct download: `vega-tv-armv7.apk`.
+            Direct download: `vega-tv-armv7.apk`.
           files: dist/*.apk
